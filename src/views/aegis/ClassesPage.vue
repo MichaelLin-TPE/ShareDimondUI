@@ -2,6 +2,7 @@
 // 職業介紹:3D 弧形卡片輪播(中間那張聚焦放大、跟著滑鼠傾斜、人物浮在卡面上),下方顯示定位與起始素質。
 import { computed, ref } from 'vue'
 import AgPage from './ui/AgPage.vue'
+import ShuraBoard from './ui/ShuraBoard.vue'
 import { AG_CLASSES } from '@/data/aegis/classes'
 import { classBlocks } from '@/data/aegis/classExtras'
 import type { AgClassKey } from '@/data/aegis/skills'
@@ -118,12 +119,15 @@ const onUp = (e: PointerEvent) => {
             <p v-if="b.note" class="bn">{{ b.note }}</p>
           </article>
         </div>
+
+        <div class="newcls"><ShuraBoard kind="banner" /></div>
       </div>
     </section>
   </AgPage>
 </template>
 
 <style scoped>
+.newcls { margin-top: 56px; }
 .stage { position: relative; user-select: none; touch-action: pan-y; }
 .ring { position: relative; height: 540px; perspective: 1300px; perspective-origin: 50% 38%; overflow: visible; }  /* ⚠️ 不能 preserve-3d:旁邊的卡 translateZ 為負會落到容器平面後方,點擊會被容器接走 */
 .card {

@@ -120,6 +120,12 @@ const router = createRouter({
       ],
     },
     {
+      // 新職業「修羅」獨立節點(公開,自己的頂欄與色調,整頁懶載)
+      path: '/shura',
+      component: () => import('@/views/shura/ShuraPage.vue'),
+      meta: { fullscreen: true },
+    },
+    {
       // 神盾天堂「事前預約」獨立站(公開,自己的頂欄頁尾;樣式沿用官網 aegis.css)
       path: '/reserve',
       component: () => import('@/views/reserve/ReserveLayout.vue'),

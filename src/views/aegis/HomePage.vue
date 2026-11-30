@@ -5,6 +5,7 @@ import { AG_SITE } from './nav'
 import { AG_NEWS } from '@/data/aegis/news'
 import { AG_FEATURES } from '@/data/aegis/features'
 import FocusText from './ui/FocusText.vue'
+import ShuraBoard from './ui/ShuraBoard.vue'
 
 // ?v= 是快取版本號:換影片檔就 +1,否則回訪的瀏覽器會一直用舊檔
 const videoSrc = `${import.meta.env.BASE_URL}aegis/hero.mp4?v=4`.replace('//aegis', '/aegis')
@@ -82,6 +83,8 @@ onUnmounted(() => { if (io) io.disconnect() })
       <div class="ov c"></div>
       <div class="ov d"></div>
 
+      <div class="hero-ad ag-anim" style="--d: 0.7s"><ShuraBoard kind="poster" /></div>
+
       <div class="hero-body">
         <h1 class="ag-h ag-anim" style="--d: 0.15s; --y: 30px">
           <span class="l1"><FocusText :words="['不賣裝備,', '不開短期,', '強大', '靠自己打。']" /></span>
@@ -100,6 +103,11 @@ onUnmounted(() => { if (io) io.disconnect() })
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- 廣告看板:新職業修羅 -->
+    <section class="board ag-reveal">
+      <div class="ag-wrap"><ShuraBoard kind="banner" /></div>
     </section>
 
     <section class="ag-section why ag-reveal">
@@ -207,6 +215,9 @@ onUnmounted(() => { if (io) io.disconnect() })
 .hero-body .ag-line { background: rgba(255, 255, 255, 0.34); }
 .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 
+.hero-ad { position: absolute; right: var(--ag-gutter); top: 104px; z-index: 11; }
+@media (max-width: 1099px), (max-height: 779px) { .hero-ad { display: none; } }
+.board { padding: 56px 0 0; }
 .why { padding-bottom: 0; }
 .why .sub { color: var(--ag-ink-50); }
 .wy { min-height: 0; }
