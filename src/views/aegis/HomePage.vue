@@ -145,7 +145,7 @@ onUnmounted(() => { if (io) io.disconnect() })
           <RouterLink to="/aegis/news" class="ag-cap more">全部消息 →</RouterLink>
         </div>
         <div class="news-list">
-          <RouterLink v-for="n in latest" :key="n.id" :to="`/aegis/news#${n.id}`" class="news">
+          <RouterLink v-for="n in latest" :key="n.id" :to="`/aegis/news?at=${n.id}`" class="news">
             <span class="d">{{ n.date }}</span>
             <span class="t">{{ n.tag }}</span>
             <span class="ti">{{ n.title }}</span>
@@ -162,7 +162,7 @@ onUnmounted(() => { if (io) io.disconnect() })
           <RouterLink to="/aegis/features" class="ag-cap more">看全部特色 →</RouterLink>
         </div>
         <div class="ag-grid c4">
-          <RouterLink v-for="(h, i) in HOOKS" :key="h.id" :to="`/aegis/features#${h.id}`" class="ag-card hk">
+          <RouterLink v-for="(h, i) in HOOKS" :key="h.id" :to="`/aegis/features?at=${h.id}`" class="ag-card hk">
             <div class="ci">// 0{{ i + 1 }} · {{ h.title }}</div>
             <h3>{{ h.hook }}</h3>
             <p>{{ h.line }}</p>

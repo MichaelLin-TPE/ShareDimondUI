@@ -9,7 +9,7 @@ const route = useRoute()
 const open = ref<string | null>(AG_NEWS[0]?.id ?? null)
 function toggle(id: string) { open.value = open.value === id ? null : id }
 onMounted(() => {
-  const h = (route.hash || '').replace('#', '')
+  const h = String(route.query.at ?? '')
   if (h && AG_NEWS.some((n) => n.id === h)) {
     open.value = h
     requestAnimationFrame(() => document.getElementById(h)?.scrollIntoView({ block: 'start' }))

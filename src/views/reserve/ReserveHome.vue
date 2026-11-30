@@ -67,13 +67,13 @@ async function copyLink() {
 const rootEl = ref<HTMLElement | null>(null)
 let io: IntersectionObserver | null = null
 function goHash() {
-  const id = (route.hash || '').replace('#', '')
+  const id = String(route.query.at ?? '')
   if (id) nextTick(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
-watch(() => route.hash, goHash)
+watch(() => route.query.at, goHash)
 function toRewards() {
-  if (route.hash === '#rewards') goHash()
-  else router.push({ path: '/reserve', hash: '#rewards' })
+  if (route.query.at === 'rewards') goHash()
+  else router.push({ path: '/reserve', query: { at: 'rewards' } })
 }
 
 onMounted(() => {
@@ -205,7 +205,7 @@ onUnmounted(() => io?.disconnect())
           </article>
         </div>
         <div class="more rv-in">
-          <a href="/#/aegis/features">看全部遊戲特色<span>→</span></a>
+          <a href="/aegis/features">看全部遊戲特色<span>→</span></a>
         </div>
       </div>
     </section>
@@ -293,7 +293,7 @@ onUnmounted(() => io?.disconnect())
         <h2><span>開服那天,</span><span>你的角色已經在了。</span></h2>
         <div class="acts">
           <RouterLink to="/reserve/create" class="btn pri">{{ session.character ? '查看我的角色' : '立即預約' }}<span>→</span></RouterLink>
-          <a href="/#/aegis" class="btn">遊戲官網</a>
+          <a href="/aegis" class="btn">遊戲官網</a>
         </div>
       </div>
     </section>

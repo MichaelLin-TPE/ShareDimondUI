@@ -33,7 +33,7 @@ const BASE: Record<AgClassKey, [string, string][]> = {
   darkelf: [['每級底血', '8'], ['帶寵物魅力加值', '+6']],
 }
 
-const F = (id: string) => `/aegis/features#${id}`
+const F = (id: string) => `/aegis/features?at=${id}`
 const isMine = (cell: string | undefined, c: AgClassKey) => !!cell && cell.split('、').some((x) => ALIAS[c].includes(x.trim()))
 const rowsOf = (fid: string, hPrefix: string) =>
   AG_FEATURES.find((f) => f.id === fid)?.details?.find((d) => d.h.startsWith(hPrefix))?.table ?? { head: [], rows: [] }

@@ -1,4 +1,5 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
+import { isPublic, prepareUrl } from './publicUrl'
 import LoginView from '../views/LoginView.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
 import ResetPassowrd from '@/views/ResetPassowrd.vue'
@@ -41,8 +42,10 @@ import { GAMES_HIDDEN, GAME_PATHS } from '@/config/games'
 import DepositPage from '@/views/DepositPage.vue'
 import VerifyDepositPage from '@/views/VerifyDepositPage.vue'
 
+// 公開頁用沒有 # 的網址,後台照舊(見 publicUrl.ts)
+const noHash = prepareUrl()
 const router = createRouter({
-  history: createWebHashHistory(import.meta.env.BASE_URL),
+  history: noHash ? createWebHistory('/') : createWebHashHistory('/'),
   routes: [
     {
       path: '/',
@@ -305,6 +308,15 @@ const router = createRouter({
     //   component: () => import('../views/HomeView.vue'),
     // },
   ],
+})
+
+// 公開頁 ↔ 後台 兩種網址不能在同一個路由裡切,跨過去就整頁換網址;公開頁的 #錨點 一律改成 ?at=
+router.beforeEach((to) => {
+  if (isPublic(to.path) !== noHash) {
+    location.assign((noHash ? '/#' : '') + to.fullPath)
+    return false
+  }
+  if (noHash && to.hash) return { path: to.path, query: { ...to.query, at: to.hash.slice(1) }, replace: true }
 })
 
 // 小遊戲隱藏時,直接打網址也進不去,導回血盟大廳

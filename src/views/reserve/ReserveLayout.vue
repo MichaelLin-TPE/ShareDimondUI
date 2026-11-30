@@ -68,11 +68,11 @@ onUnmounted(() => {
       </RouterLink>
 
       <div class="links">
-        <RouterLink :to="{ path: '/reserve', hash: '#rewards' }">預約獎勵</RouterLink>
-        <RouterLink :to="{ path: '/reserve', hash: '#features' }">遊戲特色</RouterLink>
-        <RouterLink :to="{ path: '/reserve', hash: '#classes' }">職業</RouterLink>
+        <RouterLink :to="{ path: '/reserve', query: { at: 'rewards' } }">預約獎勵</RouterLink>
+        <RouterLink :to="{ path: '/reserve', query: { at: 'features' } }">遊戲特色</RouterLink>
+        <RouterLink :to="{ path: '/reserve', query: { at: 'classes' } }">職業</RouterLink>
         <RouterLink to="/reserve/td" :class="{ on: route.path === '/reserve/td' }">天堂塔防</RouterLink>
-        <a href="/#/aegis" class="site">遊戲官網 <span aria-hidden="true">↗</span></a>
+        <a href="/aegis" class="site">遊戲官網 <span aria-hidden="true">↗</span></a>
       </div>
 
       <RouterLink to="/reserve/create" class="go" :class="{ on: route.path === '/reserve/create' }">{{ cta }}</RouterLink>
@@ -89,8 +89,8 @@ onUnmounted(() => {
             <p class="ag-cap">長期經營的經典天堂 · 事前預約</p>
           </div>
           <div class="fl">
-            <a href="/#/aegis">想看遊戲內容?前往遊戲官網 →</a>
-            <a href="/#/aegis/contact">聯絡客服</a>
+            <a href="/aegis">想看遊戲內容?前往遊戲官網 →</a>
+            <a href="/aegis/contact">聯絡客服</a>
           </div>
         </div>
       </div>

@@ -78,13 +78,6 @@
       }
     </script>
 
-    <!-- 進來沒帶 # 就直接顯示事前預約首頁(網址不變,不轉址) -->
-    <script>
-      if (!location.hash || location.hash === '#/') {
-        history.replaceState(null, '', location.pathname + location.search + '#/reserve')
-      }
-    </script>
-
     <script>
       (function () {
         try {

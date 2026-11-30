@@ -120,9 +120,9 @@ const onSearchKey = (e: KeyboardEvent) => {
 const clearSearch = () => { q.value = ''; searchEl.value?.focus() }
 const SUGGEST = ['副本', '娃娃', '炫色', '賽季', '首領']
 
-// 首頁卡片連過來會帶 #特色id:直接轉到那張
+// 首頁卡片連過來會帶 ?at=特色id:直接轉到那張
 const syncHash = () => {
-  const f = AG_FEATURES.find((x) => x.id === (route.hash || '').replace('#', ''))
+  const f = AG_FEATURES.find((x) => x.id === route.query.at)
   if (!f) return
   if (!list.value.includes(f)) cat.value = f.cat
   active.value = list.value.indexOf(f)
@@ -237,7 +237,7 @@ watch(modal, (m) => {
   // 全站 body 自己滾:開窗時鎖住 body,關窗還原
   document.body.style.overflow = m ? 'hidden' : ''
 })
-watch(() => route.hash, syncHash)
+watch(() => route.query.at, syncHash)
 
 onMounted(() => {
   window.addEventListener('keydown', onKey)

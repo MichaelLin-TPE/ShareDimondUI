@@ -3,7 +3,7 @@
 // 發新消息:往最前面加一筆,重新部署即可。
 export type AgNewsKind = '新內容' | '調整' | '修正'
 
-/** [名稱, 一句話說明, 連結(選填,站內路由,例如 /aegis/features#dungeon)] */
+/** [名稱, 一句話說明, 連結(選填,站內路由,例如 /aegis/features?at=dungeon)] */
 export type AgNewsItem = [string, string, string?]
 
 export interface AgNewsGroup {
@@ -23,7 +23,7 @@ export interface AgNews {
   groups: AgNewsGroup[]
 }
 
-const F = (id: string) => `/aegis/features#${id}`
+const F = (id: string) => `/aegis/features?at=${id}`
 
 export const AG_NEWS: AgNews[] = [
   {
