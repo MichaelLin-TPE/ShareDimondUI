@@ -16,6 +16,8 @@ export interface ShuraSkill {
   effect: string[]
   /** 有動畫的技能 public/shura/fx/<fx>.webp */
   fx?: string
+  /** 動畫下面的一行說明(借別招的特效、或遊戲裡沒有特效) */
+  fxNote?: string
   cost: string
   cd: string
   /** 水晶從哪裡來 */
@@ -48,9 +50,9 @@ export const SHURA_SKILLS: ShuraSkill[] = [
     effect: ['對周圍 1 格的所有敵人造成 1.8 倍傷害。', '沒有冷卻,靈魂夠就能一直放。'] },
   { id: 'arm', name: '靈魂武裝', school: 'soul', kind: '增益', lv: 55, fx: 'arm', cost: '20 MP', cd: '3 秒', from: '活鎧甲 1%', hook: '魂纏在身上,越挨打越有魂',
     effect: ['持續 300 秒,近距離迴避 +10%。', '被打到時 15% 機率回 1 顆靈魂。'] },
-  { id: 'grace', name: '靈魂加護', school: 'soul', kind: '被動', lv: 62, fx: 'shield', cost: '無', cd: '無', rare: true, from: '地獄的靈魂(紅)、墮落的司祭、鬼火 0.01%;世界王 不死鳥、古代巨人 5%', hook: '有些刀,根本碰不到她',
+  { id: 'grace', name: '靈魂加護', school: 'soul', kind: '被動', lv: 62, fx: 'shield', fxNote: '擋下的那一下,跟靈魂之盾同一個特效', cost: '無', cd: '無', rare: true, from: '地獄的靈魂(紅)、墮落的司祭、鬼火 0.01%;世界王 不死鳥、古代巨人 5%', hook: '有些刀,根本碰不到她',
     effect: ['被近距離攻擊時 5% 機率那一下完全無效,並回 1 顆靈魂。'] },
-  { id: 'cshield', name: '渾沌護盾', school: 'chaos', kind: '被動', lv: 45, cost: '無', cd: '無', from: '50 級試煉;雪怪 1%', hook: '近身戰裡站得更久',
+  { id: 'cshield', name: '渾沌護盾', school: 'chaos', kind: '被動', lv: 45, fxNote: '常駐被動,遊戲裡沒有施放特效', cost: '無', cd: '無', from: '50 級試煉;雪怪 1%', hook: '近身戰裡站得更久',
     effect: ['受到的近距離傷害 −5%。'] },
   { id: 'mirage', name: '渾沌蜃景', school: 'chaos', kind: '主動', lv: 50, fx: 'mirage', cost: '15 MP', cd: '5 秒', from: '思克巴 1%', hook: '看見她的時候,她已經在你身後',
     effect: ['衝到 3 格內的目標身後,造成 1.5 倍傷害。', '目標每少 10% 體力再 +10%,最高 2.5 倍。', '之後 2 秒,自己受到的物理傷害 −30%。'] },
@@ -62,9 +64,9 @@ export const SHURA_SKILLS: ShuraSkill[] = [
     effect: ['持續 60 秒,近距離傷害 +10%,並立刻回 1 顆靈魂。', '期間擊倒敵人,烙印之刃與渾沌蜃景的冷卻歸零。'] },
   { id: 'cleave', name: '特殊攻擊:修羅', school: 'shura', kind: '開關', lv: 52, fx: 'cleave', cost: '每刀 2 MP', cd: '無', rare: true, from: '不幸的死亡之劍、骷髏鬥士、巨大強化白螞蟻 0.01%;世界王 克特、黑長者 5%', hook: '一刀,三個人',
     effect: ['開啟後,普通攻擊同時砍面前三格,兩側的目標受到 50% 傷害。', '再放一次關閉。'] },
-  { id: 'mind', name: '精通心靈', school: 'shura', kind: '被動', lv: 60, cost: '無', cd: '無', rare: true, from: '不幸的思克巴、歐姆裝甲兵、阿魯巴 0.01%;世界王 冰之女王、巨蟻女皇 5%', hook: '刀與心合一',
+  { id: 'mind', name: '精通心靈', school: 'shura', kind: '被動', lv: 60, fx: 'reap', fxNote: '強化靈魂收割:吸魂機率 20% → 30%', cost: '無', cd: '無', rare: true, from: '不幸的思克巴、歐姆裝甲兵、阿魯巴 0.01%;世界王 冰之女王、巨蟻女皇 5%', hook: '刀與心合一',
     effect: ['靈魂收割的機率提高到 30%,近距離傷害 +5%。'] },
-  { id: 'loss', name: '心靈喪失', school: 'shura', kind: '被動', lv: 70, cost: '無', cd: '無', from: '歪曲的亞力安 1%', hook: '成佛或成魔,都算數',
+  { id: 'loss', name: '心靈喪失', school: 'shura', kind: '被動', lv: 70, fxNote: '常駐被動,遊戲裡沒有施放特效', cost: '無', cd: '無', from: '歪曲的亞力安 1%', hook: '成佛或成魔,都算數',
     effect: ['邪惡值越高,對玩家的傷害越高(最多 +10%)。', '正義值越高,對怪物的傷害越高(最多 +10%)。'] },
 ]
 

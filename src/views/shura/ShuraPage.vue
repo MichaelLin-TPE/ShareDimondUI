@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// 新職業「修羅」獨立節點 #/shura:主視覺 → 序章 → 拔刀 → 試刀 → 四系技能 → 太刀六階 → 成長之路 → 收尾。
+// 新職業「修羅」獨立節點 #/shura:主視覺 → 序章 → 拔刀 → 四系技能 → 太刀六階 → 成長之路 → 收尾。
 // 左邊那條紅穗照捲動進度往下垂、越來越紅(職業故事:每斬下一名強敵,紅穗的顏色就更深一分)。
 // ⚠️ 根節點不能用 .ag-root(overflow-x: hidden 會讓序章的 sticky 失效),這裡用 overflow-x: clip。
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { SHURA_MILESTONES, SHURA_OPEN, SHURA_SKILLS, SHURA_TRIALS } from '@/data/aegis/shura'
 import { asset, reduced } from './shared'
 import ShuraStory from './ShuraStory.vue'
-import ShuraTrial from './ShuraTrial.vue'
 import ShuraSkills from './ShuraSkills.vue'
 import ShuraKatana from './ShuraKatana.vue'
 import ShuraFilm from './ShuraFilm.vue'
@@ -125,7 +124,7 @@ onUnmounted(() => {
   document.title = prevTitle
 })
 const redraw = () => { if (vid.value) { vid.value.currentTime = 0.2; vid.value.play().catch(() => {}) } }
-const NAV = [['story', '序章'], ['draw', '拔刀'], ['trial', '試刀'], ['skills', '技能'], ['katana', '太刀'], ['path', '成長']] as const
+const NAV = [['story', '序章'], ['draw', '拔刀'], ['skills', '技能'], ['katana', '太刀'], ['path', '成長']] as const
 </script>
 
 <template>
@@ -153,7 +152,7 @@ const NAV = [['story', '序章'], ['draw', '拔刀'], ['trial', '試刀'], ['ski
         <p>不向神祈禱,也不借龍的力量。她只相信手中那把太刀,和刀柄上那一縷越來越紅的穗。</p>
         <div class="cta">
           <button type="button" class="bt pri" @click="film = true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" /></svg>播放序章</button>
-          <button type="button" class="bt" @click="to('trial')">直接試刀</button>
+          <button type="button" class="bt" @click="to('skills')">看她的刀</button>
         </div>
       </div>
       <button type="button" class="down" aria-label="往下看故事" @click="to('story')"><i></i></button>
@@ -196,16 +195,9 @@ const NAV = [['story', '序章'], ['draw', '拔刀'], ['trial', '試刀'], ['ski
       </div>
     </section>
 
-    <section id="trial" class="sec">
-      <div class="wrap">
-        <div class="hd rv"><h2>先試一刀</h2><p>不用下載、不用創角。揮幾下,感覺一下靈魂跟烙印怎麼長出來、怎麼花掉。</p></div>
-        <div class="rv"><ShuraTrial /></div>
-      </div>
-    </section>
-
     <section id="skills" class="sec sks">
       <div class="wrap">
-        <div class="hd rv"><h2>十七式</h2><p>四個系,全部專屬於修羅。畫面就是遊戲裡的特效。</p></div>
+        <div class="hd rv"><h2>十七式</h2><p>四個系,全部專屬於修羅。動畫就是遊戲裡的特效。</p></div>
         <ShuraSkills />
       </div>
     </section>

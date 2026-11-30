@@ -9,8 +9,8 @@ const st = SHURA_OPEN ? '現已開放' : '即將登場'
 
 <template>
   <RouterLink to="/shura" class="sb" :class="kind" :aria-label="`全新職業 修羅 ${st},看職業介紹`">
-    <span class="bg"><img :src="`${base}/shura/bg/hero.jpg?v=1`" alt="" /></span>
-    <span class="fig"><img :src="`${base}/shura/hero.webp?v=1`" alt="" /></span>
+    <span class="bg"><img :src="`${base}/shura/bg/hero.jpg?v=2`" alt="" /></span>
+    <span class="fig"><img :src="`${base}/shura/hero.webp?v=2`" alt="" /></span>
     <span class="cut"></span>
     <span class="sh"></span>
     <span class="tx">
