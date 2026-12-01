@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 四系技能:左邊選、右邊播那一招的實戰短片(遊戲裡的造型 + 特效)。
+// 四系技能:左邊選、右邊播那一招的實戰短片(遊戲原畫面 400x240,2 倍最近鄰)。
 import { computed, ref } from 'vue'
 import { SHURA_SCHOOLS, SHURA_SKILLS, type ShuraSchool } from '@/data/aegis/shura'
 import { asset, reduced } from './shared'
@@ -28,7 +28,7 @@ const pick = (k: ShuraSchool) => {
         <p class="line">{{ sc.line }}</p>
         <div class="list">
           <button v-for="s in list" :key="s.id" type="button" :class="{ on: s.id === id }" :aria-pressed="s.id === id" @click="id = s.id">
-            <img :src="asset(`crystal/${s.id}.webp`)" alt="" />
+            <img :src="asset(`icon/${s.id}.png`)" alt="" />
             <span><b>{{ s.name }}</b><i>{{ s.kind }}</i></span>
             <em>Lv {{ s.lv }}</em>
           </button>
@@ -64,14 +64,14 @@ const pick = (k: ShuraSchool) => {
 .line { font-family: var(--sr-serif); font-weight: 700; font-size: 18px; line-height: 1.75; color: #fff; margin-bottom: 22px; }
 .list { display: flex; flex-direction: column; }
 .list button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; height: 66px; padding: 0 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); transition: background 0.2s, padding 0.25s; }
-.list img { width: 44px; height: 44px; object-fit: contain; filter: saturate(0.8) brightness(0.85); transition: filter 0.2s; }
+.list img { width: 32px; height: 32px; image-rendering: pixelated; filter: brightness(0.8); transition: filter 0.2s; }
 .list span { flex: 1; display: flex; align-items: baseline; gap: 10px; } .list b { font-size: 17px; font-weight: 700; color: var(--sr-bone); } .list i { font-style: normal; font-size: 12.5px; color: var(--sr-bone-60); }
 .list em { font-style: normal; font-size: 13px; color: var(--sr-bone-60); font-variant-numeric: tabular-nums; }
-.list button:hover { background: rgba(255, 255, 255, 0.05); } .list .on { background: rgba(0, 0, 0, 0.5); padding-left: 22px; } .list .on b { color: #fff; } .list .on img { filter: drop-shadow(0 0 10px var(--c)); } .list .on em { color: var(--c); }
+.list button:hover { background: rgba(255, 255, 255, 0.05); } .list .on { background: rgba(0, 0, 0, 0.5); padding-left: 22px; } .list .on b { color: #fff; } .list .on img { filter: drop-shadow(0 0 8px var(--c)); } .list .on em { color: var(--c); }
 .list button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .right { animation: rin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rin { from { opacity: 0; transform: translateX(22px); } }
-.stage { position: relative; aspect-ratio: 5 / 3; background: #151a26; overflow: hidden; box-shadow: 0 30px 80px -30px #000, 0 0 70px -24px var(--c); }
+.stage { position: relative; aspect-ratio: 5 / 3; background: #1c1917; overflow: hidden; box-shadow: 0 30px 80px -30px #000, 0 0 70px -24px var(--c); }
 .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fn { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14.5px; color: var(--sr-bone); text-shadow: 0 1px 8px #000; }
 .txt { padding-top: 26px; }

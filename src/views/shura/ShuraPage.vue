@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 新職業「修羅」獨立節點 #/shura:主視覺 → 序章 → 拔刀 → 造型展示台 → 連招主片 → 四系技能 → 太刀六階 → 成長之路 → 收尾。
+// 新職業「修羅」獨立節點 #/shura:主視覺 → 序章 → 拔刀 → 跳脫原生延遲 → 造型展示台 → 連招主片 → 四系技能 → 太刀六階 → 成長之路 → 收尾。
 // 左邊那條紅穗照捲動進度往下垂、越來越紅(職業故事:每斬下一名強敵,紅穗的顏色就更深一分)。
 // ⚠️ 根節點不能用 .ag-root(overflow-x: hidden 會讓序章的 sticky 失效),這裡用 overflow-x: clip。
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -11,6 +11,7 @@ import ShuraKatana from './ShuraKatana.vue'
 import ShuraFilm from './ShuraFilm.vue'
 import ShuraModel from './ShuraModel.vue'
 import ShuraCombo from './ShuraCombo.vue'
+import ShuraDelay from './ShuraDelay.vue'
 
 const status = SHURA_OPEN ? '現已開放' : '即將登場'
 const root = ref<HTMLElement | null>(null)
@@ -126,7 +127,7 @@ onUnmounted(() => {
   document.title = prevTitle
 })
 const redraw = () => { if (vid.value) { vid.value.currentTime = 0.2; vid.value.play().catch(() => {}) } }
-const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['skills', '技能'], ['katana', '太刀'], ['path', '成長']] as const
+const NAV = [['story', '序章'], ['delay', '無延遲'], ['model', '造型'], ['combo', '連招'], ['skills', '技能'], ['katana', '太刀'], ['path', '成長']] as const
 </script>
 
 <template>
@@ -152,6 +153,7 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
         <div class="st">全新職業<em>{{ status }}</em></div>
         <h1><span class="vh">修羅</span><span class="l a">一旦拔刀,</span><span class="l b">便不再回頭。</span></h1>
         <p>不向神祈禱,也不借龍的力量。她只相信手中那把太刀,和刀柄上那一縷越來越紅的穗。</p>
+        <button type="button" class="nd" @click="to('delay')"><b>首創</b>跳脫原生延遲,每一招各自冷卻</button>
         <div class="cta">
           <button type="button" class="bt pri" @click="film = true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" /></svg>播放序章</button>
           <button type="button" class="bt" @click="to('model')">看她的刀</button>
@@ -167,10 +169,11 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
         <div class="vd rv"><video ref="vid" :src="asset('slash.mp4')" :poster="asset('slash.jpg')" muted loop playsinline preload="metadata"></video></div>
         <div class="dt rv">
           <h2>舉刀、踏步、沉腰,<br />一刀到底。</h2>
-          <p class="big">近身持刀的劍士,沒有盾,沒有弓。她的防禦,就是下一刀。</p>
+          <p class="big">近身持刀的劍士,不舉盾,不退後。她的防禦,就是下一刀。</p>
           <dl>
-            <div><dt>武器</dt><dd>太刀、單手劍、匕首(技能要拿太刀)</dd></div>
-            <div><dt>資源</dt><dd>靈魂 10 顆、烙印 5 層</dd></div>
+            <div><dt>武器</dt><dd>太刀、單手劍、匕首、弓(技能要拿太刀)</dd></div>
+            <div><dt>資源</dt><dd>靈魂 20 顆、烙印 5 層</dd></div>
+            <div><dt>出招</dt><dd>不走原生延遲,兩招之間只隔 0.3 秒</dd></div>
             <div><dt>專長</dt><dd>近戰爆發、收割殘血、定身</dd></div>
             <div><dt>職業本能</dt><dd>尖銳之刃:拿太刀近戰傷害最高 +15%</dd></div>
             <div><dt>加速</dt><dd>生命之樹果實,跑速與攻速都吃得到</dd></div>
@@ -181,24 +184,40 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
       </div>
     </section>
 
-    <section id="model" class="mdl">
-      <div class="wrap hd rv"><h2>這就是你的修羅</h2><p>遊戲裡的造型原樣搬來。換把武器、揮一刀、跑一段,從每個角度看她。</p></div>
-      <ShuraModel />
+    <section id="delay" class="sec dly">
+      <div class="wrap">
+        <div class="rv"><h2><em>首創</em>跳脫原生延遲</h2>
+          <p class="big">原生的規則:放一招,整排技能一起變暗,等它跑完,才輪得到下一招。<br />修羅不吃這一套。每一招自己算自己的冷卻,誰也不拖累誰。手跟得上,刀就跟得上。</p></div>
+        <div class="rv"><ShuraDelay /></div>
+        <ul class="pts rv">
+          <li><b>0.3<small>秒</small></b><span>兩招之間只隔這麼久,技能就是連著出</span></li>
+          <li><b>5<small>招</small></b><span>十個能放的技能,有一半完全沒有冷卻</span></li>
+          <li><b>0<small>拖累</small></b><span>斷頭台還在轉,靈魂破壞照砍、蜃景照穿</span></li>
+        </ul>
+        <p class="ft rv">每一招剩幾秒,直接在你的快捷鍵上轉圈倒數,轉完閃一下,就能再出。</p>
+      </div>
+    </section>
+
+    <section id="model" class="sec mdl">
+      <div class="wrap">
+        <div class="hd rv"><h2>這就是你的修羅</h2><p>玩家客戶端裡的原圖,進遊戲看到的就是這樣。換把武器、揮一刀、跑一段,八個方向都看得到。</p></div>
+        <div class="rv"><ShuraModel /></div>
+      </div>
     </section>
 
     <section id="combo" class="core">
       <div class="wrap">
         <h2 class="rv">她的身上只有兩樣東西</h2>
         <div class="two">
-          <article class="soul rv"><img :src="asset('bg/soul.jpg')" alt="" loading="lazy" /><div><b>靈魂</b><p>砍中敵人,魂就跟過來,敵人倒下再收兩顆,最多 10 顆。一顆換一層烙印,兩顆斬過周圍,三顆鎖住全場,全部燒掉就是一口血。</p></div></article>
+          <article class="soul rv"><img :src="asset('bg/soul.jpg')" alt="" loading="lazy" /><div><b>靈魂</b><p>砍中敵人,魂就跟過來,敵人倒下再收兩顆,最多 20 顆。兩顆換一層烙印,兩顆連砍兩刀,五顆鎖住全場,全部燒掉就是一口血。</p></div></article>
           <article class="brand rv"><img :src="asset('bg/brand.jpg')" alt="" loading="lazy" /><div><b>烙印</b><p>殺意疊在自己身上,最多 5 層。不管先砍的是誰,疊出幾層,就能對任何人落下幾次斷頭台,疊得越多,第一刀越痛。</p></div></article>
         </div>
         <h3 class="loop rv">魂換烙印,烙印換命,命再換魂</h3>
         <div class="rv"><ShuraCombo /></div>
         <ol class="flow rv">
           <li><b>收</b><span>普攻 25% 收 1 顆魂,回 4 魔力</span></li>
-          <li><b>烙</b><span>烙印之刃,1 顆魂換 1 層烙印,1 秒一發</span></li>
-          <li><b>斬</b><span>斷頭台,烙印越多層越痛,最高 2.3 倍,沒有冷卻</span></li>
+          <li><b>烙</b><span>烙印之刃,2 顆魂換 1 層烙印,1 秒一發</span></li>
+          <li><b>斬</b><span>斷頭台,烙印越多層越痛,最高 2.3 倍,2 秒一發</span></li>
           <li><b>還</b><span>敵人倒下,收回 2 顆魂、3 魔力,下一輪開始</span></li>
         </ol>
       </div>
@@ -206,7 +225,7 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
 
     <section id="skills" class="sec sks">
       <div class="wrap">
-        <div class="hd rv"><h2>十七式</h2><p>四個系,全部專屬於修羅,握著太刀才使得出來。每一招都是遊戲裡的造型和特效,直接打給你看。</p></div>
+        <div class="hd rv"><h2>十七式</h2><p>四個系,全部專屬於修羅,握著太刀才使得出來。每一招都是遊戲裡的原畫面,直接打給你看。</p></div>
         <ShuraSkills />
       </div>
     </section>
@@ -307,7 +326,10 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; } .two article { position: relative; min-height: 460px; overflow: hidden; display: flex; align-items: flex-end; } .two img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); } .two article:hover img { transform: scale(1.06); }
 .two article::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(4, 2, 3, 0.96) 8%, rgba(4, 2, 3, 0.55) 45%, transparent 75%); } .two div { position: relative; z-index: 1; padding: 34px 36px; } .two b { font-family: var(--sr-brush); font-weight: 400; font-size: 68px; line-height: 1.1; } .soul b { color: #c9b0ff; } .brand b { color: #ff6a5c; } .two p { font-size: 17px; line-height: 1.85; margin-top: 8px; max-width: 30em; }
 .loop { font-family: var(--sr-serif); font-weight: 900; font-size: clamp(26px, 3.6vw, 48px); line-height: 1.4; color: #fff; text-align: center; margin: 96px 0 32px; }
-.mdl { padding: 110px 0 0; background: #060304; } .mdl .hd { margin: 0 auto -40px; position: relative; z-index: 2; }
+.mdl { background: #060304; }
+.dly { background: radial-gradient(90% 60% at 50% 0, rgba(150, 10, 34, 0.5), transparent); } .dly h2 { font-size: clamp(38px, 6.4vw, 92px); line-height: 1.2; } .dly h2 em { font-style: normal; display: inline-block; vertical-align: middle; font-size: 0.3em; line-height: 1; color: #fff; background: var(--sr-red); padding: 0.34em 0.5em; margin-right: 0.8em; } .dly .big { font-size: 19px; line-height: 1.95; color: var(--sr-bone); margin: 22px 0 46px; max-width: none; }
+.pts { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; } .pts li { background: #12070a; padding: 30px 32px 32px; } .pts b { display: block; font-family: var(--sr-serif); font-weight: 900; font-size: 72px; line-height: 1.1; color: #fff; } .pts small { font-size: 24px; margin-left: 8px; color: var(--sr-red-l); } .pts span { display: block; margin-top: 8px; font-size: 16px; line-height: 1.7; color: var(--sr-bone-60); } .dly .ft { margin-top: 30px; text-align: center; font-size: 18px; color: var(--sr-bone); }
+.nd { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; gap: 14px; margin-top: 18px; font-size: 19px; font-weight: 700; color: #fff; text-shadow: 0 1px 10px #000; } .nd b { font-size: 15px; padding: 5px 11px; background: var(--sr-red); text-shadow: none; } .nd:hover { color: var(--sr-red-l); } .nd:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
 .flow { list-style: none; margin: 2px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; } .flow li { background: #12070a; padding: 26px 24px 28px; } .flow b { display: block; font-family: var(--sr-serif); font-weight: 900; font-size: 40px; line-height: 1.2; color: var(--sr-red-l); margin-bottom: 8px; } .flow span { font-size: 15.5px; line-height: 1.75; color: var(--sr-bone); }
 
 .sks { overflow-x: clip; } .kat { background: radial-gradient(ellipse at 50% 34%, #24060d, #060304 68%); }
@@ -325,7 +347,7 @@ const NAV = [['story', '序章'], ['model', '造型'], ['combo', '連招'], ['sk
   .fig { right: -22%; height: 84vh; bottom: 4vh; } .word { right: auto; left: 14px; margin-top: 0; top: 74px; } .word b { font-size: min(21vh, 34vw); }
   .fog { background: linear-gradient(to top, #060304 18%, rgba(6, 3, 4, 0.82) 40%, transparent 70%); } .hin { width: 100%; padding: 0 20px; bottom: 9vh; } .hin h1 { font-size: clamp(36px, 11vw, 56px); margin: 12px 0; } .hin p { font-size: 16px; line-height: 1.8; } .cta { margin-top: 20px; } .hin .bt { flex: 1; padding: 0 14px; } .down { display: none; }
   .sec { padding: 72px 0; } .hd { grid-template-columns: 1fr; margin-bottom: 28px; gap: 10px; } .hd p { font-size: 16px; padding: 0; }
-  .dg { grid-template-columns: minmax(0, 1fr); gap: 10px; } .vd video { max-height: 78vh; } .core { padding: 72px 0 20px; } .loop { margin: 56px 0 20px; } .mdl { padding-top: 72px; } .mdl .hd { margin-bottom: 0; } .two { grid-template-columns: 1fr; } .two article { min-height: 380px; } .two div { padding: 24px 20px; } .flow { grid-template-columns: 1fr 1fr; } .flow li { padding: 20px 16px; }
+  .dg { grid-template-columns: minmax(0, 1fr); gap: 10px; } .vd video { max-height: 78vh; } .core { padding: 72px 0 20px; } .loop { margin: 56px 0 20px; } .dly .big { font-size: 16.5px; margin: 16px 0 30px; } .dly .big br { display: none; } .pts { grid-template-columns: 1fr; } .pts li { display: grid; grid-template-columns: 130px 1fr; align-items: center; padding: 16px; } .pts b { font-size: 46px; white-space: nowrap; } .pts small { font-size: 17px; margin-left: 4px; } .pts span { margin: 0; font-size: 15px; } .dly .ft { font-size: 16px; } .nd { font-size: 16.5px; } .two { grid-template-columns: 1fr; } .two article { min-height: 380px; } .two div { padding: 24px 20px; } .flow { grid-template-columns: 1fr 1fr; } .flow li { padding: 20px 16px; }
   .path { grid-template-columns: 1fr; } .tri { grid-template-columns: 1fr 1fr; margin-bottom: 28px; } .tri li { padding: 16px; } .tri b { font-size: 21px; } .ebg { object-position: 16% 50%; }
 }
 @media (min-width: 901px) and (max-width: 1150px) { .path { grid-template-columns: 1fr 1fr; } .lk button { padding: 10px; } }

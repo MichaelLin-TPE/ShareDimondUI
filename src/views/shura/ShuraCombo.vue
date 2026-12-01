@@ -1,13 +1,16 @@
 <script setup lang="ts">
-// 連招主片:一套閉環。魂 / 烙印的燈和招式名照影片時間亮(SHURA_COMBO = 產影片那支 combo.py 輸出的 combo.json)。
+// 連招主片:一整個 800x600 的遊戲畫面(存 2 倍,電腦上 1:1 顯示);右邊招式表照影片時間亮(SHURA_COMBO = combo.py 輸出的 combo.json),點了跳到那一招。
+// 手機:只留以修羅為中心的那一塊,魂 / 烙印改畫在影片下面。
 import { onMounted, onUnmounted, ref } from 'vue'
 import { SHURA_COMBO } from '@/data/aegis/shura'
 import { asset, reduced } from './shared'
 
 const v = ref<HTMLVideoElement | null>(null)
+const box = ref<HTMLElement | null>(null)
 const i = ref(0)
 const p = ref(0)
 const playing = ref(false)
+const rows = SHURA_COMBO.map((c, j) => ({ ...c, j })).filter((c) => c.label)
 let raf = 0
 let io: IntersectionObserver | null = null
 /** 使用者自己按了暫停:捲回來不要又播 */
@@ -20,10 +23,14 @@ const tick = () => {
   p.value = t / el.duration
   let k = 0
   SHURA_COMBO.forEach((c, j) => { if (t >= c.t) k = j })
+  if (k === i.value) return
   i.value = k
+  const on = box.value?.querySelector<HTMLElement>(`[data-j="${k}"]`)
+  if (on && box.value) box.value.scrollTo({ top: on.offsetTop - box.value.clientHeight / 2 + 30, behavior: reduced ? 'auto' : 'smooth' })
 }
 const toggle = () => { const el = v.value; if (!el) return; if (el.paused) { held = false; el.play().catch(() => {}) } else { held = true; el.pause() } }
 const seek = (e: MouseEvent) => { const el = v.value, r = (e.currentTarget as HTMLElement).getBoundingClientRect(); if (el?.duration) el.currentTime = ((e.clientX - r.left) / r.width) * el.duration }
+const jump = (t: number) => { const el = v.value; if (!el) return; el.currentTime = t; held = false; el.play().catch(() => {}) }
 onMounted(() => {
   raf = requestAnimationFrame(tick)
   io = new IntersectionObserver(([e]) => { if (e?.isIntersecting && !held) v.value?.play().catch(() => {}); else v.value?.pause() }, { threshold: 0.3 })
@@ -33,31 +40,38 @@ onUnmounted(() => { cancelAnimationFrame(raf); io?.disconnect() })
 </script>
 
 <template>
-  <figure class="cb">
-    <video ref="v" :src="asset('clip/combo.mp4')" :poster="asset('clip/combo.jpg')" muted loop playsinline preload="metadata" @play="playing = true" @pause="playing = false" @click="toggle"></video>
-    <div class="cap" aria-hidden="true"><Transition name="c"><div v-if="SHURA_COMBO[i]?.label" :key="SHURA_COMBO[i]!.label + i"><b>{{ SHURA_COMBO[i]!.label }}</b><span>{{ SHURA_COMBO[i]!.note }}</span></div></Transition></div>
+  <div class="cb">
+    <div class="scr">
+      <div class="win"><video ref="v" :src="asset('clip/combo.mp4')" :poster="asset('clip/combo.jpg')" muted loop playsinline preload="metadata" @play="playing = true" @pause="playing = false" @click="toggle"></video></div>
+      <button v-if="!playing" type="button" class="pl" aria-label="播放連招示範" @click="toggle"><svg viewBox="0 0 20 20"><path d="M5 3 L17 10 L5 17 Z" /></svg></button>
+      <div class="pg" @click="seek"><i :style="{ transform: `scaleX(${p})` }"></i></div>
+    </div>
     <div class="hud" aria-hidden="true">
       <div class="g s"><em>靈魂</em><i v-for="n in 10" :key="n" :class="{ on: n <= SHURA_COMBO[i]!.souls }"></i></div>
       <div class="g b"><em>烙印</em><i v-for="n in 5" :key="n" :class="{ on: n <= SHURA_COMBO[i]!.brand }"></i></div>
     </div>
-    <button v-if="!playing" type="button" class="pl" aria-label="播放連招示範" @click="toggle"><svg viewBox="0 0 20 20"><path d="M5 3 L17 10 L5 17 Z" /></svg></button>
-    <div class="pg" @click="seek"><i :style="{ transform: `scaleX(${p})` }"></i></div>
-  </figure>
+    <div class="side">
+      <div ref="box" class="log">
+        <button v-for="c in rows" :key="c.j" type="button" :data-j="c.j" :class="{ on: c.j === i }" @click="jump(c.t)"><em>{{ c.t.toFixed(1) }} 秒</em><span><b>{{ c.label }}</b>{{ c.note }}</span></button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
-.cb { position: relative; margin: 0; overflow: hidden; background: #0b0d14; box-shadow: 0 40px 120px -40px #000, 0 0 90px -30px rgba(224, 20, 47, 0.6); }
-video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; cursor: pointer; }
-.cap { position: absolute; left: 34px; top: 28px; pointer-events: none; } .cap > div { position: absolute; left: 0; top: 0; white-space: nowrap; }
-.cap b { display: block; font-family: var(--sr-serif); font-weight: 900; font-size: clamp(26px, 4.4vw, 58px); line-height: 1.2; color: #fff; text-shadow: 0 2px 18px #000, 0 0 40px rgba(224, 20, 47, 0.8); } .cap span { font-size: clamp(14px, 1.5vw, 19px); color: var(--sr-bone); text-shadow: 0 1px 10px #000; }
-.c-enter-active { transition: opacity 0.18s, transform 0.28s cubic-bezier(0.1, 0.9, 0.2, 1); } .c-leave-active { transition: opacity 0.15s; } .c-enter-from { opacity: 0; transform: translateX(-26px); } .c-leave-to { opacity: 0; }
-.hud { position: absolute; left: 34px; right: 34px; bottom: 30px; display: flex; flex-wrap: wrap; gap: 10px 44px; pointer-events: none; }
-.g { display: flex; align-items: center; gap: 9px; } .g em { font-style: normal; font-weight: 700; font-size: 16px; color: #fff; margin-right: 6px; text-shadow: 0 1px 8px #000; }
-.g i { width: 17px; height: 17px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.4); transition: background 0.2s, box-shadow 0.2s, border-color 0.2s; } .s i { border-radius: 50%; } .b i { transform: rotate(45deg) scale(0.86); }
-.s .on { background: radial-gradient(circle at 40% 36%, #fff, #a98bff 42%, #5a2bff); border-color: #cdbcff; box-shadow: 0 0 14px #7b4dff; } .b .on { background: radial-gradient(circle at 40% 36%, #fff3d8, #ff8a3c 42%, #d81d10); border-color: #ffc59a; box-shadow: 0 0 14px #ff5a1e; }
-.pl { all: unset; cursor: pointer; position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; display: grid; place-items: center; background: rgba(224, 20, 47, 0.9); } .pl svg { width: 34px; fill: #fff; } .pl:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
-.pg { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; cursor: pointer; display: flex; align-items: flex-end; } .pg i { display: block; width: 100%; height: 4px; background: var(--sr-red); transform-origin: left; }
+.cb { display: grid; grid-template-columns: 800px minmax(0, 1fr); gap: 2px; box-shadow: 0 40px 120px -40px #000, 0 0 90px -30px rgba(224, 20, 47, 0.6); }
+.scr { position: relative; background: #000; } .win { overflow: hidden; } video { display: block; width: 100%; aspect-ratio: 4 / 3; cursor: pointer; }
+.hud { display: none; }
+.side { position: relative; background: #12070a; } .log { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4a2028 #12070a; }
+.log button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: baseline; padding: 12px 22px; border-left: 3px solid transparent; color: var(--sr-bone-60); transition: background 0.2s, color 0.2s; } .log em { font-style: normal; font-size: 14px; font-variant-numeric: tabular-nums; } .log span { font-size: 15px; line-height: 1.55; } .log b { display: block; font-family: var(--sr-serif); font-weight: 900; font-size: 20px; line-height: 1.4; color: var(--sr-bone); }
+.log button:hover { background: #1d0c11; } .log .on { background: #3a0b14; border-left-color: var(--sr-red); color: #fff; } .log .on b { color: #fff; } .log button:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+.pl { all: unset; cursor: pointer; position: absolute; left: 50%; top: 44%; width: 84px; height: 84px; margin: -42px 0 0 -42px; display: grid; place-items: center; background: rgba(224, 20, 47, 0.9); } .pl svg { width: 34px; fill: #fff; } .pl:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.pg { height: 14px; cursor: pointer; background: #1a0a0e; } .pg i { display: block; width: 100%; height: 100%; background: var(--sr-red); transform-origin: left; }
+@media (max-width: 1180px) { .cb { grid-template-columns: minmax(0, 1fr); } .side { height: 300px; } }
 @media (max-width: 700px) {
-  .cap { left: 16px; top: 14px; } .hud { position: static; padding: 14px 16px 22px; gap: 10px 26px; background: #0d0608; } .g i { width: 14px; height: 14px; } .g { gap: 7px; } .g em { font-size: 14.5px; } .pl { top: 28%; width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+  .win { aspect-ratio: 1; } video { width: 190.5%; max-width: none; margin: -12.4% 0 0 -45.2%; }
+  .hud { display: grid; gap: 10px; padding: 14px 16px; background: #0d0608; } .g { display: flex; align-items: center; gap: 7px; } .g em { font-style: normal; font-weight: 700; font-size: 14.5px; color: #fff; margin-right: 6px; } .g i { width: 14px; height: 14px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.4); } .s i { border-radius: 50%; } .b i { transform: rotate(45deg) scale(0.86); }
+  .s .on { background: #8454e2; border-color: #d8beff; box-shadow: 0 0 10px #7b4dff; } .b .on { background: #e23c1e; border-color: #ffbe60; box-shadow: 0 0 10px #ff5a1e; }
+  .side { height: 250px; } .log button { padding: 11px 14px; } .pl { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
 }
 </style>
