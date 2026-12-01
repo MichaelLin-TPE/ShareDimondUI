@@ -230,7 +230,8 @@ watch(menuOpen, (v) => {
 /* 首頁壓在亮影片上,導覽列先鋪一層由上往下的暗幕;子頁純黑再加深 */
 .ag-nav { background: linear-gradient(180deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 60%, rgba(0, 0, 0, 0)); }
 .ag-nav.solid { background: linear-gradient(180deg, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0)); }
-.side { display: flex; align-items: center; gap: 44px; }
+/* 左右各佔一半,兩邊項數不同 logo 也在正中間 */
+.side { display: flex; align-items: center; gap: 44px; flex: 1 1 0; } .side.l { justify-content: flex-end; }
 .lnk {
   font-size: 13px; font-weight: 400; letter-spacing: 0.08em; white-space: nowrap;
   color: rgba(255, 255, 255, 0.92); position: relative; padding-bottom: 2px;

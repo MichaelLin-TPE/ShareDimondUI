@@ -17,6 +17,7 @@ const PAGES: Page[] = [
   { path: 'aegis/drops', title: '打寶查詢｜神盾天堂', desc: '查道具從哪隻怪掉、哪張地圖打得到。' },
   { path: 'aegis/server', title: '伺服器設置｜神盾天堂', desc: '倍率、等級上限、衝裝機率,全部公開。' },
   { path: 'aegis/skills', title: '技能介紹｜神盾天堂', desc: '各職業的技能與平衡算法。' },
+  { path: 'aegis/sponsor', title: '贊助介紹 神盾通行證｜神盾天堂', desc: '神盾通行證:經驗 +30%、副本多一次、王直達每天 3 趟免費、簽到與討伐多一份。元寶比值 1:1。' },
   { path: 'aegis/contact', title: '聯絡客服｜神盾天堂', desc: '加 LINE 找神盾天堂客服。' },
   { path: 'aegis/play', title: '點我玩遊戲｜神盾天堂', desc: '下載登入器、解壓、點兩下,更新跑完就進遊戲。' },
   { path: 'shura', title: '全新職業 修羅｜神盾天堂', desc: '一旦拔刀,便不再回頭。不向神祈禱,也不借龍的力量,她只相信手中那把太刀。', image: '/shura/og.jpg' },
