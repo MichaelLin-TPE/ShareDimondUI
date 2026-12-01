@@ -2,6 +2,7 @@
 // 太刀六階:刀是用 SVG 照規格畫的(刀身弧度、刃文、鍔、柄卷、紅穗),顏色照遊戲裡每一階的圖示。
 import { computed, ref } from 'vue'
 import { SHURA_KATANAS } from '@/data/aegis/shura'
+import { asset, reduced } from './shared'
 
 const i = ref(5)
 const k = computed(() => SHURA_KATANAS[i.value]!)
@@ -86,11 +87,16 @@ const bars = computed(() => [
     </div>
 
     <div class="nums">
-      <div class="big"><b>{{ k.ignore }}<small>%</small></b><span>無視迴避機率</span><p>揮一刀骰一次,中了就無視目標的一切迴避:一般迴避、娃娃閃避、暗影閃避都躲不掉。</p><p v-if="k.perk" class="perk">{{ k.perk }}</p><p v-else-if="k.from" class="perk f">{{ k.from }}</p></div>
+      <div class="big"><b>{{ k.ignore }}<small>%</small></b><span>無視迴避機率</span><p>揮一刀骰一次,中了就無視目標的一切迴避:一般迴避、娃娃閃避、暗影閃避都躲不掉。</p><p v-if="k.perk" class="perk">{{ k.perk }}</p><p v-if="k.from" class="perk f">{{ k.from }}</p></div>
       <ul>
         <li v-for="b in bars" :key="b.n"><span>{{ b.n }}</span><i><em :style="{ width: b.p * 100 + '%' }"></em></i><b>{{ b.v }}</b></li>
         <li v-if="k.str"><span>力量</span><i><em style="width: 100%"></em></i><b>+{{ k.str }}</b></li>
       </ul>
+    </div>
+
+    <div v-if="k.proc" class="proc" :key="k.proc.clip">
+      <video :src="asset(`clip/${k.proc.clip}.mp4`)" :poster="asset(`clip/${k.proc.clip}.jpg`)" :autoplay="!reduced" :controls="reduced" muted loop playsinline preload="metadata" :aria-label="k.proc.name"></video>
+      <div><span>{{ k.name }}的武器魔法</span><h4>{{ k.proc.name }}</h4><p>{{ k.proc.line }}</p><p class="pc">揮刀 <b>{{ k.proc.pct }}%</b> 發動,傷害看力量,不看對方的抗魔。</p></div>
     </div>
   </div>
 </template>
@@ -121,7 +127,10 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 .nums li { display: grid; grid-template-columns: 84px 1fr 52px; align-items: center; gap: 16px; height: 48px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: 15.5px; color: var(--sr-bone-60); }
 .nums li i { height: 4px; background: rgba(255, 255, 255, 0.1); } .nums li em { display: block; height: 100%; background: linear-gradient(90deg, #7d0a1a, #ff3048); transition: width 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .nums li b { text-align: right; color: #fff; font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.proc { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: 48px; margin-top: 64px; } .proc video { display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; box-shadow: 0 30px 90px -30px #000, 0 0 80px -24px var(--g); }
+.proc span { font-size: 16px; color: var(--sr-bone-60); } .proc h4 { font-family: var(--sr-serif); font-weight: 900; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.25; color: #fff; text-shadow: 0 0 40px var(--g); margin: 4px 0 12px; } .proc p { font-size: 17px; line-height: 1.85; color: var(--sr-bone); } .proc .pc { margin-top: 10px; color: var(--sr-bone-60); } .proc .pc b { color: #fff; font-size: 24px; margin: 0 2px; }
 @media (max-width: 800px) {
+  .proc { grid-template-columns: 1fr; gap: 20px; margin-top: 40px; }
   .nm { position: static; text-align: left; margin-top: 12px; }
   .tabs { grid-template-columns: repeat(3, 1fr); } .tabs button { height: 50px; font-size: 14.5px; }
   .nums { grid-template-columns: 1fr; gap: 26px; padding-top: 30px; }

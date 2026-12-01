@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// 四系技能:左邊選、右邊看遊戲裡的特效動畫;沒有特效的被動顯示技能水晶。
+// 四系技能:左邊選、右邊播那一招的實戰短片(遊戲裡的造型 + 特效)。
 import { computed, ref } from 'vue'
 import { SHURA_SCHOOLS, SHURA_SKILLS, type ShuraSchool } from '@/data/aegis/shura'
-import { asset } from './shared'
+import { asset, reduced } from './shared'
 
 const school = ref<ShuraSchool>('brand')
 const list = computed(() => SHURA_SKILLS.filter((s) => s.school === school.value))
@@ -35,9 +35,8 @@ const pick = (k: ShuraSchool) => {
         </div>
       </div>
       <div class="right" :key="cur.id">
-        <div class="stage" :class="{ none: !cur.fx }">
-          <img v-if="cur.fx" :src="asset(`fx/${cur.fx}.webp`)" :alt="cur.name + ' 特效'" />
-          <img v-else class="cry" :src="asset(`crystal/${cur.id}.webp`)" alt="" />
+        <div class="stage">
+          <video :src="asset(`clip/${cur.id}.mp4`)" :poster="asset(`clip/${cur.id}.jpg`)" :autoplay="!reduced" :controls="reduced" muted loop playsinline preload="auto" :aria-label="cur.name + ' 實戰短片'"></video>
           <p v-if="cur.fxNote" class="fn">{{ cur.fxNote }}</p>
         </div>
         <div class="txt">
@@ -59,7 +58,7 @@ const pick = (k: ShuraSchool) => {
 .tabs button::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--c); transform: scaleX(0); transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .tabs button:hover { color: #fff; } .tabs .on { color: #fff; text-shadow: 0 0 30px var(--c); } .tabs .on::after { transform: scaleX(1); }
 .tabs button:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.body { position: relative; isolation: isolate; display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 44px; padding: 40px 0 0; min-height: 640px; }
+.body { position: relative; isolation: isolate; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 36px; padding: 40px 0 0; min-height: 640px; }
 .bg { position: absolute; inset: 0; left: 50%; width: 100vw; height: 100%; transform: translateX(-50%); object-fit: cover; opacity: 0.34; z-index: -1; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 62%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 62%, transparent); animation: bgin 0.8s ease both; }
 @keyframes bgin { from { opacity: 0; } }
 .line { font-family: var(--sr-serif); font-weight: 700; font-size: 18px; line-height: 1.75; color: #fff; margin-bottom: 22px; }
@@ -72,12 +71,9 @@ const pick = (k: ShuraSchool) => {
 .list button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 .right { animation: rin 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rin { from { opacity: 0; transform: translateX(22px); } }
-.stage { position: relative; aspect-ratio: 5 / 3; background: #1d1a16; border: 1px solid rgba(255, 255, 255, 0.14); display: grid; place-items: center; overflow: hidden; box-shadow: 0 30px 80px -30px #000, 0 0 70px -24px var(--c); }
-.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.stage { position: relative; aspect-ratio: 5 / 3; background: #151a26; overflow: hidden; box-shadow: 0 30px 80px -30px #000, 0 0 70px -24px var(--c); }
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fn { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14.5px; color: var(--sr-bone); text-shadow: 0 1px 8px #000; }
-.stage.none { background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--c) 34%, #14090c), #0a0607 70%); }
-.stage .cry { inset: auto; position: static; width: 176px; height: 176px; object-fit: contain; image-rendering: auto; filter: drop-shadow(0 0 34px var(--c)); animation: fl 4s ease-in-out infinite alternate; }
-@keyframes fl { from { transform: translateY(7px); } to { transform: translateY(-9px); } }
 .txt { padding-top: 26px; }
 .txt h3 { font-family: var(--sr-serif); font-weight: 900; font-size: 32px; line-height: 1.3; color: #fff; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; margin-bottom: 12px; }
 .txt small { font-family: var(--sr-sans); font-size: 17px; font-weight: 400; color: var(--c); }
@@ -90,7 +86,7 @@ const pick = (k: ShuraSchool) => {
   .list::-webkit-scrollbar { display: none; }
   .list button, .list .on { flex: none; flex-direction: column; justify-content: center; gap: 4px; width: 106px; height: 112px; padding: 0 6px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(0, 0, 0, 0.45); }
   .list span { flex: none; } .list b { font-size: 14px; white-space: nowrap; } .list i { display: none; } .list em { font-size: 12px; } .list .on { border-color: var(--c); }
-  .fn { font-size: 13px; bottom: 10px; } .stage .cry { width: 120px; height: 120px; } .txt h3 { font-size: 27px; }
+  .fn { font-size: 13px; bottom: 10px; } .txt h3 { font-size: 27px; }
 }
-@media (prefers-reduced-motion: reduce) { .right, .stage .cry, .bg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .right, .bg { animation: none; } }
 </style>
