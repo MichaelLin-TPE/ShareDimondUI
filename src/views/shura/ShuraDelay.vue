@@ -8,9 +8,9 @@ import { asset, reduced } from './shared'
 const LEN = 6, HOLD = 2.4
 /** 原生一次鎖多久:修羅施法動作(動作 18)28 拍 x 40ms */
 const LOCK = 1.12
-const CD: Record<string, number> = { brandblade: 1, guillotine: 2, mirage: 5, domain: 6 }
+const CD: Record<string, number> = { brandblade: 1, guillotine: 5, mirage: 5, domain: 10 }
 /** 開場滿魂 20 顆就按得完的一輪 */
-const KEYS: [number, string][] = [[0, 'chaosblade'], [0.3, 'power'], [0.6, 'arm'], [0.9, 'brandblade'], [1.2, 'break'], [1.5, 'mirage'], [1.8, 'guillotine'], [2.1, 'brandblade'], [2.4, 'domain'], [2.7, 'cleave'], [3.1, 'brandblade'], [3.4, 'break'], [3.8, 'guillotine'], [4.1, 'brandblade'], [4.4, 'break'], [5.1, 'brandblade'], [5.8, 'guillotine']]
+const KEYS: [number, string][] = [[0, 'chaosblade'], [0.3, 'power'], [0.6, 'arm'], [0.9, 'brandblade'], [1.2, 'break'], [1.5, 'mirage'], [1.8, 'guillotine'], [2.1, 'brandblade'], [2.4, 'domain'], [2.7, 'cleave'], [3.1, 'brandblade'], [3.4, 'break'], [4.1, 'brandblade'], [4.4, 'break'], [5.3, 'brandblade']]
 const BAR = ['brandblade', 'guillotine', 'break', 'mirage', 'domain', 'power', 'arm', 'chaosblade', 'cleave']
 const run = (native: boolean) => { // 按下去有沒有放出來
   let free = -1

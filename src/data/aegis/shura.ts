@@ -1,4 +1,4 @@
-// 修羅職業頁(/shura)的內容。數字全部對 L1Server ShuraRules / KatanaRules / ClassGrowthRules(2026-12-01 16:25 HEAD b594920d)。
+// 修羅職業頁(/shura)的內容。數字全部對 L1Server ShuraRules / KatanaRules / ClassGrowthRules(2026-12-01 16:54 HEAD 933abf80)。
 // ⚠️ 修羅還沒開放:OPEN = false 時全部標「即將登場」。正式開放改 true,數字重新對一次。
 export const SHURA_OPEN = false
 
@@ -36,8 +36,8 @@ export const SHURA_SKILLS: ShuraSkill[] = [
     effect: ['普通攻擊 10% 機率打出 2 倍傷害,並獲得 1 層烙印。', '烙印疊在自己身上,最多 5 層;10 秒沒有再獲得就消失。'] },
   { id: 'brandblade', name: '烙印之刃', school: 'brand', kind: '主動', lv: 20, cost: '4 MP、靈魂 2 顆', cd: '1 秒', from: '食人妖精 1%', hook: '燒兩顆魂,斬出一道赤紅劍氣',
     effect: ['射程 5 格,斬出劍氣造成 1.5 倍傷害。', '打中必定獲得 1 層烙印:把靈魂換成烙印。'] },
-  { id: 'guillotine', name: '斷頭台', school: 'brand', kind: '主動', lv: 40, cost: '3 MP、烙印 1 層', cd: '2 秒', rare: true, from: '思克巴女皇、死亡的骷髏斧手、深海奎斯坦修 0.01%;世界王 死亡騎士、反王肯恩 5%', hook: '有幾層烙印,就能斬幾次',
-    effect: ['射程 4 格,消耗 1 層烙印。身上 1 層時 1.9 倍傷害,每多 1 層 +0.1,滿 5 層 2.3 倍。', '目標定身 1 ~ 2 秒(不能移動);首領不受定身。', '冷卻 2 秒,別的招照出不誤。'] },
+  { id: 'guillotine', name: '斷頭台', school: 'brand', kind: '主動', lv: 40, cost: '3 MP、烙印 1 層', cd: '5 秒', rare: true, from: '思克巴女皇、死亡的骷髏斧手、深海奎斯坦修 0.01%;世界王 死亡騎士、反王肯恩 5%', hook: '有幾層烙印,就能斬幾次',
+    effect: ['射程 4 格,消耗 1 層烙印。身上 1 層時 1.9 倍傷害,每多 1 層 +0.1,滿 5 層 2.3 倍。', '目標定身 2 ~ 4 秒(不能移動);首領不受定身。', '它轉它的 5 秒,別的招照出不誤。'] },
   { id: 'reap', name: '靈魂收割', school: 'soul', kind: '被動', lv: 15, cost: '無', cd: '無', from: '15 級試煉;骷髏弓箭手 1%', hook: '砍中,就把魂帶走',
     effect: ['普通攻擊 25% 機率吸取 1 顆靈魂,並回復 4 魔力。', '擊倒敵人再吸 2 顆,並回復 3 魔力。', '最多 20 顆;下線或死亡歸零。'] },
   { id: 'burn', name: '靈魂灼燒', school: 'soul', kind: '主動', lv: 30, cost: '身上全部靈魂', cd: '15 秒', from: '30 級試煉;奇岩地獄犬 1%', hook: '一口氣燒掉,換回一條命',
@@ -56,8 +56,8 @@ export const SHURA_SKILLS: ShuraSkill[] = [
     effect: ['衝到 3 格內的目標身後,造成 1.5 倍傷害。', '目標每少 10% 體力再 +10%,最高 2.5 倍;打中回 1 顆靈魂。', '之後 2 秒,自己受到的物理傷害 −30%。'] },
   { id: 'power', name: '渾沌之力', school: 'chaos', kind: '增益', lv: 58, cost: '25 MP', cd: '無', from: '冰人 1%', hook: '赤紅的氣,常駐在身上',
     effect: ['持續 300 秒,近距離傷害 +10%。'] },
-  { id: 'domain', name: '渾沌領域', school: 'chaos', kind: '主動', lv: 60, cost: '30 MP、靈魂 5 顆', cd: '6 秒', rare: true, from: '恐怖的伊弗利特、炎魔的分身、深海伊萊克頓 0.01%;世界王 惡魔、賽尼斯 5%', hook: '踏進來,就別想走',
-    effect: ['周圍 2 格內的敵人各自定身 1 ~ 2 秒(不能移動);首領不受定身。'] },
+  { id: 'domain', name: '渾沌領域', school: 'chaos', kind: '主動', lv: 60, cost: '30 MP、靈魂 5 顆', cd: '10 秒', rare: true, from: '恐怖的伊弗利特、炎魔的分身、深海伊萊克頓 0.01%;世界王 惡魔、賽尼斯 5%', hook: '踏進來,就別想走',
+    effect: ['周圍 2 格內的敵人各自定身 2 ~ 4 秒(不能移動);首領不受定身。'] },
   { id: 'chaosblade', name: '渾沌之刃', school: 'chaos', kind: '增益', lv: 60, cost: '25 MP', cd: '無', rare: true, from: '地獄的鋼鐵高崙、鋼鐵高侖、火蜥蜴 0.01%;世界王 變形怪首領、巴風特 5%', hook: '刀上點火,順手帶回一顆魂',
     effect: ['持續 60 秒,近距離傷害 +10%,並立刻回 1 顆靈魂。', '效果還在的時候補放,只延長時間,不再給魂。'] },
   { id: 'cleave', name: '特殊攻擊:修羅', school: 'shura', kind: '開關', lv: 52, cost: '每刀 2 MP', cd: '無', rare: true, from: '不幸的死亡之劍、骷髏鬥士、巨大強化白螞蟻 0.01%;世界王 克特、黑長者 5%', hook: '一刀,三個人',
@@ -93,7 +93,7 @@ export const SHURA_KATANAS: ShuraKatana[] = [
   { name: '鍛鋼太刀', line: '千錘百鍊,刃口泛青。', small: 19, large: 22, hit: 6, dmg: 5, str: 0, ignore: 15, from: '45 級試煉送,也能找龍神工匠製作', c: { grip: '#182c78', wrap: '#78aaeb', guard: '#ced4e0', spine: '#2868e0', glow: 'rgba(60,120,255,.6)' } },
   { name: '血櫻太刀', line: '斬過的地方,落下花瓣。', small: 20, large: 24, hit: 8, dmg: 5, str: 0, ignore: 20, from: '龍神工匠製作:+7 鍛鋼太刀,必定成功', proc: { name: '千櫻亂舞', pct: 6, clip: 'proc4', line: '一刀無聲,血霧綻成滿天櫻花。' }, c: { grip: '#b01428', wrap: '#3c0c12', guard: '#e8b842', spine: '#ec84aa', glow: 'rgba(255,110,160,.65)' } },
   { name: '鬼切太刀', line: '鬼都斬過,何況是人。', small: 23, large: 26, hit: 10, dmg: 8, str: 1, ignore: 30, from: '龍神工匠製作:+7 血櫻太刀,必定成功', proc: { name: '百鬼夜行', pct: 8, clip: 'proc5', line: '一刀切開陰陽,鬼面張口噬下。' }, perk: '靈魂破壞多連砍 1 下', c: { grip: '#3c1460', wrap: '#b67eff', guard: '#5c4878', spine: '#966ef0', glow: 'rgba(150,70,255,.8)' } },
-  { name: '修羅太刀', line: '紅穗紅得像血的那一天,它才會出鞘。', small: 31, large: 31, hit: 13, dmg: 17, str: 1, ignore: 50, from: '龍神工匠製作:+8 鬼切太刀,必定成功', proc: { name: '業火三斬', pct: 10, clip: 'proc6', line: '左、右、天,三刀落下,業火順著刀痕燒。' }, perk: '斷頭台傷害 +40%,擊倒目標返還 1 層烙印', c: { grip: '#8c0808', wrap: '#f6c440', guard: '#f4c23a', spine: '#ff963c', glow: 'rgba(255,72,14,.9)' } },
+  { name: '修羅太刀', line: '紅穗紅得像血的那一天,它才會出鞘。', small: 31, large: 31, hit: 13, dmg: 17, str: 1, ignore: 50, from: '龍神工匠製作:+8 鬼切太刀,必定成功', proc: { name: '業火三斬', pct: 10, clip: 'proc6', line: '左、右、天,三刀落下,業火順著刀痕燒。' }, perk: '斷頭台傷害 +40%、定身 +1 秒,擊倒目標返還 1 層烙印', c: { grip: '#8c0808', wrap: '#f6c440', guard: '#f4c23a', spine: '#ff963c', glow: 'rgba(255,72,14,.9)' } },
 ]
 
 /** 升級路線裡不是技能的里程碑;技能照 SHURA_SKILLS 的 lv 排進去 */
@@ -135,17 +135,19 @@ export const SHURA_COMBO: { t: number; souls: number; brand: number; label: stri
   { t: 3.64, souls: 7, brand: 0, label: '渾沌蜃景', note: '穿到身後,再收 1 顆魂' },
   { t: 4.48, souls: 5, brand: 1, label: '烙印之刃', note: '自己的 1 秒轉完,就能再出' },
   { t: 5.64, souls: 6, brand: 1, label: '靈魂收割', note: '普攻 25% 收 1 顆魂、回 4 魔力' },
-  { t: 6.72, souls: 6, brand: 0, label: '斷頭台', note: '2 秒轉好,再斬' },
-  { t: 7.04, souls: 4, brand: 0, label: '靈魂破壞', note: '斷頭台還在轉,照樣能出' },
-  { t: 7.68, souls: 6, brand: 0, label: '擊倒回魂', note: '倒下的那一刻,收回 2 顆魂、3 魔力' },
-  { t: 9.2, souls: 6, brand: 0, label: '', note: '' },
-  { t: 9.64, souls: 7, brand: 0, label: '靈魂收割', note: '普攻 25% 收 1 顆魂、回 4 魔力' },
-  { t: 10.6, souls: 8, brand: 0, label: '靈魂收割', note: '普攻 25% 收 1 顆魂、回 4 魔力' },
-  { t: 11.68, souls: 3, brand: 0, label: '渾沌領域', note: '5 顆魂,鎖住整圈' },
-  { t: 12.0, souls: 3, brand: 0, label: '特殊攻擊:修羅', note: '領域還在轉,0.3 秒後就接下一招' },
-  { t: 15.56, souls: 7, brand: 0, label: '擊倒回魂', note: '倒兩個,收 4 顆' },
-  { t: 16.52, souls: 9, brand: 0, label: '擊倒回魂', note: '再倒一個,收 2 顆' },
-  { t: 17.52, souls: 9, brand: 0, label: '渾沌之力', note: '增益沒有冷卻,隨時補' },
-  { t: 17.84, souls: 10, brand: 0, label: '渾沌蜃景', note: '5 秒早就轉好了' },
+  { t: 6.4, souls: 4, brand: 1, label: '靈魂破壞', note: '斷頭台還在轉,照樣能出' },
+  { t: 6.72, souls: 2, brand: 2, label: '烙印之刃', note: '再疊一層,留給下一次斷頭台' },
+  { t: 7.68, souls: 4, brand: 2, label: '擊倒回魂', note: '倒下的那一刻,收回 2 顆魂、3 魔力' },
+  { t: 9.2, souls: 4, brand: 2, label: '', note: '' },
+  { t: 9.64, souls: 5, brand: 2, label: '靈魂收割', note: '普攻 25% 收 1 顆魂、回 4 魔力' },
+  { t: 10.6, souls: 6, brand: 2, label: '靈魂收割', note: '普攻 25% 收 1 顆魂、回 4 魔力' },
+  { t: 11.68, souls: 1, brand: 2, label: '渾沌領域', note: '5 顆魂,鎖住整圈' },
+  { t: 12.0, souls: 1, brand: 2, label: '特殊攻擊:修羅', note: '領域還在轉,0.3 秒後就接下一招' },
+  { t: 12.32, souls: 1, brand: 1, label: '斷頭台', note: '領域、特殊攻擊、斷頭台,三招 0.6 秒' },
+  { t: 15.56, souls: 5, brand: 1, label: '擊倒回魂', note: '倒兩個,收 4 顆' },
+  { t: 16.52, souls: 7, brand: 1, label: '擊倒回魂', note: '再倒一個,收 2 顆' },
+  { t: 16.72, souls: 7, brand: 0, label: '', note: '' },
+  { t: 17.52, souls: 7, brand: 0, label: '渾沌之力', note: '增益沒有冷卻,隨時補' },
+  { t: 17.84, souls: 8, brand: 0, label: '渾沌蜃景', note: '5 秒早就轉好了' },
   { t: 18.16, souls: 0, brand: 0, label: '靈魂灼燒', note: '剩下的魂全部燒成血' },
 ]

@@ -217,7 +217,7 @@ const NAV = [['story', '序章'], ['delay', '無延遲'], ['model', '造型'], [
         <ol class="flow rv">
           <li><b>收</b><span>普攻 25% 收 1 顆魂,回 4 魔力</span></li>
           <li><b>烙</b><span>烙印之刃,2 顆魂換 1 層烙印,1 秒一發</span></li>
-          <li><b>斬</b><span>斷頭台,烙印越多層越痛,最高 2.3 倍,2 秒一發</span></li>
+          <li><b>斬</b><span>斷頭台,烙印越多層越痛,最高 2.3 倍,5 秒一發</span></li>
           <li><b>還</b><span>敵人倒下,收回 2 顆魂、3 魔力,下一輪開始</span></li>
         </ol>
       </div>
