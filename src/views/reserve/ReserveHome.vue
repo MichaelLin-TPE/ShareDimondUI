@@ -12,8 +12,8 @@ const route = useRoute()
 const router = useRouter()
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 // 首屏主視覺:王子背影俯看戰火(靜態圖 + 權重圖讓它動起來,見 HeroMotion)
-const heroSrc = `${base}/aegis/reserve-hero.jpg?v=1`
-const heroFlow = `${base}/aegis/reserve-hero-flow.png?v=1`
+const heroSrc = `${base}/aegis/reserve-hero.jpg?v=2`
+const heroFlow = `${base}/aegis/reserve-hero-flow.png?v=2`
 const SWORD: [number, number, number, number] = [0.6696, 0.6338, 0.8036, 0.8633]
 const TD = `${base}/aegis/td/`
 const ART = `${base}/aegis/art/`
