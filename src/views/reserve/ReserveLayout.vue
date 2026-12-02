@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 神盾天堂「事前預約」獨立站外框:自己的頂欄與頁尾,跟官網分開。樣式變數沿用官網的 aegis.css(.ag-root)。
+// 暮光天堂「事前預約」獨立站外框:自己的頂欄與頁尾,跟官網分開。樣式變數沿用官網的 aegis.css(.ag-root)。
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { restoreSession, session } from '@/views/aegis/prereg/api'
@@ -37,7 +37,15 @@ onMounted(() => {
     l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap'
     document.head.appendChild(l)
   }
-  document.title = '神盾天堂 事前預約｜長期經營的經典天堂私服 開服前搶先創角'
+  // 預約站的標題字:思源宋體(粗)+ Cinzel(英文、數字)
+  if (!document.getElementById('rv-fonts')) {
+    const l = document.createElement('link')
+    l.id = 'rv-fonts'
+    l.rel = 'stylesheet'
+    l.href = 'https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+TC:wght@700;900&display=swap'
+    document.head.appendChild(l)
+  }
+  document.title = '暮光天堂 事前預約｜長期經營的經典天堂私服 開服前搶先創角'
   window.addEventListener('scroll', onScroll, { passive: true })
   document.body.addEventListener('scroll', onScroll, { passive: true })
   restoreSession().catch(() => {})
@@ -57,13 +65,13 @@ onUnmounted(() => {
     </div>
 
     <nav class="rv-bar" :class="{ solid: scrolled || !isHome }">
-      <RouterLink to="/reserve" class="brand" aria-label="神盾天堂 事前預約">
+      <RouterLink to="/reserve" class="brand" aria-label="暮光天堂 事前預約">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="11" stroke="#fff" stroke-width="1" opacity="0.5" />
           <rect x="8.1" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
           <rect x="13.6" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
         </svg>
-        <span class="nm">神盾天堂</span>
+        <span class="nm">暮光天堂</span>
         <span class="tag">事前預約</span>
       </RouterLink>
 
@@ -85,7 +93,7 @@ onUnmounted(() => {
         <div class="ag-line soft"></div>
         <div class="row">
           <div>
-            <div class="fb">神盾天堂 <span>AEGIS</span></div>
+            <div class="fb">暮光天堂 <span>TWILIGHT</span></div>
             <p class="ag-cap">長期經營的經典天堂 · 事前預約</p>
           </div>
           <div class="fl">

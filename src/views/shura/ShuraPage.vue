@@ -90,7 +90,7 @@ let io: IntersectionObserver | null = null
 let prevTitle = ''
 onMounted(() => {
   prevTitle = document.title
-  document.title = '新職業 修羅｜神盾天堂'
+  document.title = '新職業 修羅｜暮光天堂'
   const FID = 'sr-fonts'
   if (!document.getElementById(FID)) {
     const l = document.createElement('link')
@@ -133,7 +133,7 @@ const NAV = [['story', '序章'], ['delay', '無延遲'], ['model', '造型'], [
 <template>
   <div ref="root" class="sr" @pointermove="onMove">
     <nav class="top" :class="{ solid }">
-      <RouterLink to="/aegis" class="home">← 神盾天堂官網</RouterLink>
+      <RouterLink to="/aegis" class="home">← 暮光天堂官網</RouterLink>
       <div class="lk"><button v-for="[k, n] in NAV" :key="k" type="button" @click="to(k)">{{ n }}</button></div>
       <RouterLink to="/aegis/play" class="go">進入遊戲</RouterLink>
     </nav>

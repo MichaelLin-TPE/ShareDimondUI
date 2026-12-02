@@ -1,4 +1,4 @@
-// 神盾天堂官網導覽設定。
+// 暮光天堂官網導覽設定。
 // 加入口:在這裡加一行 + 在 router 加對應 child + 建一個 view。
 // 導覽列版型是「左右各半、中間 logo」(Dune),left / right 決定落在 logo 的哪一側。
 export interface AgNavItem {
@@ -24,8 +24,8 @@ export const AG_NAV: AgNavItem[] = [
 ]
 
 export const AG_SITE = {
-  name: '神盾天堂',
-  latin: 'AEGIS',
+  name: '暮光天堂',
+  latin: 'TWILIGHT',
   tagline: '長期經營的經典天堂',
   lineQr: 'https://qr-official.line.me/gs/M_920wuugp_GW.png?oat_content=qr',
 }

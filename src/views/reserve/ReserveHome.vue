@@ -6,15 +6,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { AG_CLASSES } from '@/data/aegis/classes'
 import { RV_FEATURES, RV_MILESTONES, RV_SHARE_URL, RV_STATS, RV_STEPS, RV_WHY } from '@/data/aegis/reserve'
 import { fetchStats, session } from '@/views/aegis/prereg/api'
+import HeroMotion from './HeroMotion.vue'
 
 const route = useRoute()
 const router = useRouter()
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
-const videoSrc = `${base}/aegis/hero.mp4?v=4`
-const stillSrc = `${base}/aegis/hero-still.jpg?v=4`
+// 首屏主視覺:王子背影俯看戰火(靜態圖 + 權重圖讓它動起來,見 HeroMotion)
+const heroSrc = `${base}/aegis/reserve-hero.jpg?v=1`
+const heroFlow = `${base}/aegis/reserve-hero-flow.png?v=1`
+const SWORD: [number, number, number, number] = [0.6696, 0.6338, 0.8036, 0.8633]
 const TD = `${base}/aegis/td/`
 const ART = `${base}/aegis/art/`
-const showVideo = ref(false)
 
 // ---------- 預約人數 ----------
 const total = ref<number | null>(null)
@@ -77,8 +79,6 @@ function toRewards() {
 }
 
 onMounted(() => {
-  const rm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  showVideo.value = !rm && !!window.matchMedia?.('(min-width: 960px)').matches
   fetchStats().then((s) => { total.value = s.accounts; countUp(s.accounts) }).catch(() => { total.value = 0 })
   const els = rootEl.value ? Array.from(rootEl.value.querySelectorAll('.rv-in')) : []
   if (!('IntersectionObserver' in window)) els.forEach((e) => e.classList.add('in'))
@@ -97,26 +97,34 @@ onUnmounted(() => io?.disconnect())
   <div ref="rootEl" class="rv">
     <!-- ========== 首屏 ========== -->
     <section class="hero">
-      <img class="media" :src="stillSrc" alt="" />
-      <video v-if="showVideo" class="media vid" :src="videoSrc" autoplay muted loop playsinline></video>
+      <HeroMotion :src="heroSrc" :flow="heroFlow" :sword="SWORD" :focus="[0.62, 0.45]" />
       <div class="shade"></div>
 
       <div class="hero-in">
         <div class="live ag-anim" style="--d: 0.1s"><i></i>事前預約進行中</div>
-        <h1 class="ag-anim" style="--d: 0.2s; --y: 26px">神盾天堂<span>AEGIS</span></h1>
+        <h1 class="ag-anim" style="--d: 0.2s; --y: 26px"><span class="tt">暮光天堂</span><span class="lt">TWILIGHT</span></h1>
         <p class="lead ag-anim" style="--d: 0.35s">不賣裝備、不開短期服,強大靠自己打。名字先搶,開服直接上線。</p>
 
-        <div class="count ag-anim" style="--d: 0.5s">
-          <span class="lb">目前預約人數</span>
-          <b>{{ total === null ? '—' : fmt(shown) }}</b>
-          <span v-if="nextGoal && total !== null" class="nx">再 {{ fmt(nextGoal.count - total) }} 人解鎖「{{ nextGoal.title }}」</span>
-          <span v-else-if="total !== null" class="nx">全部獎勵已解鎖</span>
+        <div class="row2">
+          <div class="count ag-anim" style="--d: 0.5s">
+            <span class="lb">目前預約人數</span>
+            <b>{{ total === null ? '—' : fmt(shown) }}</b>
+            <span v-if="nextGoal && total !== null" class="nx">再 {{ fmt(nextGoal.count - total) }} 人解鎖「{{ nextGoal.title }}」</span>
+            <span v-else-if="total !== null" class="nx">全部獎勵已解鎖</span>
+          </div>
+          <!-- 寬螢幕:人數旁邊一張「塔防拼排行換天幣」卡;手機改成按鈕下一行字 -->
+          <RouterLink to="/reserve/td" class="tdp ag-anim" style="--d: 0.6s">
+            <span class="tg">預約限定 · 天堂塔防</span>
+            <span class="t2">開服前先拼排行<br />排名越前,送越多<em>天幣</em></span>
+            <span class="go">進入塔防<i>→</i></span>
+          </RouterLink>
         </div>
 
         <div class="acts ag-anim" style="--d: 0.65s">
           <RouterLink to="/reserve/create" class="btn pri">{{ session.character ? '查看我的角色' : '立即預約' }}<span>→</span></RouterLink>
-          <RouterLink to="/reserve/td" class="btn">玩天堂塔防</RouterLink>
+          <RouterLink to="/reserve/td" class="btn">玩塔防拼排行</RouterLink>
         </div>
+        <p class="tdline ag-anim" style="--d: 0.75s">開服前玩天堂塔防,<b>排名越前,開服送越多天幣</b></p>
         <p v-if="session.character" class="mine ag-anim" style="--d: 0.75s">
           你已預約 <b>{{ session.character.name }}</b> · {{ session.character.clsName }}
         </p>
@@ -184,7 +192,7 @@ onUnmounted(() => io?.disconnect())
     <section id="features" class="sec ft">
       <div class="ag-wrap">
         <div class="hd rv-in">
-          <div class="ag-cap ember">WHY AEGIS</div>
+          <div class="ag-cap ember">WHY TWILIGHT</div>
           <h2>這裡賣的只有情懷,其餘靠你自己打</h2>
           <p>無課不用怕追不上人。懸賞單、賽季任務、輪流開的龍,上線永遠有事做。</p>
         </div>
@@ -265,11 +273,12 @@ onUnmounted(() => io?.disconnect())
         <div class="td-box rv-in">
           <div class="tx">
             <div class="ag-cap ember">預約期間限定</div>
-            <h2>天堂塔防</h2>
+            <h2>天堂塔防 · 開服前拼排行</h2>
+            <p class="big">排名越前,開服送越多<em>天幣</em></p>
             <ul>
               <li>有帳號就能玩,不用先創角</li>
               <li>守住女神像,波數越多排行越前</li>
-              <li>最終排行前段,開服發獎</li>
+              <li>開服時照最終排行,天幣直接發進你的遊戲帳號</li>
             </ul>
             <div class="row">
               <RouterLink to="/reserve/td" class="btn pri">進入塔防<span>→</span></RouterLink>
@@ -301,7 +310,7 @@ onUnmounted(() => io?.disconnect())
 </template>
 
 <style scoped>
-.rv { --gold: #f3c77a; }
+.rv { --gold: #f3c77a; --rv-serif: 'Noto Serif TC', 'Source Han Serif TC', 'PMingLiU', serif; --rv-latin: 'Cinzel', 'Noto Serif TC', serif; }
 
 /* 按鈕(用 <a>,避開官網 button 被 all:unset 洗掉) */
 .btn {
@@ -324,9 +333,6 @@ onUnmounted(() => io?.disconnect())
 
 /* ---------- 首屏 ---------- */
 .hero { position: relative; height: 100svh; min-height: 640px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-.hero .media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
-.hero .vid { opacity: 0; animation: vin 1.4s ease-out 0.2s forwards; }
-@keyframes vin { to { opacity: 1; } }
 .hero .shade { position: absolute; inset: 0; background:
   radial-gradient(70% 55% at 50% 62%, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0) 70%),
   linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.05) 30%, rgba(0, 0, 0, 0.55) 70%, #000 100%); }
@@ -334,12 +340,31 @@ onUnmounted(() => io?.disconnect())
 .live { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px; font-size: 13px; letter-spacing: 0.24em; color: var(--gold); border: 1px solid rgba(243, 199, 122, 0.5); background: rgba(0, 0, 0, 0.4); }
 .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--ag-ember); box-shadow: 0 0 10px var(--ag-ember); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.25; } }
-.hero h1 { margin-top: 22px; font-size: clamp(52px, 9vw, 112px); font-weight: 600; letter-spacing: 0.12em; line-height: 1; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); padding-left: 0.12em; }
-.hero h1 span { display: block; margin-top: 14px; font-size: clamp(13px, 1.4vw, 16px); font-weight: 300; letter-spacing: 0.9em; color: var(--ag-ink-72); padding-left: 0.9em; }
+.hero h1 { margin-top: 22px; line-height: 1; padding-left: 0.14em; }
+/* 標題:思源宋體 900 + 上白金下熔橘的金屬字面 + 餘燼橘外光,跟主視覺海報同一套;每隔幾秒一道光掃過 */
+.hero h1 .tt {
+  display: block; font-family: var(--rv-serif); font-size: clamp(56px, 9.5vw, 128px); font-weight: 900; letter-spacing: 0.14em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(105deg, rgba(255, 255, 255, 0) 42%, rgba(255, 252, 240, 0.95) 50%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(180deg, #fffaf0 0%, #ffe6b4 34%, #f6b25e 62%, #d9762a 82%, #a9481a 100%);
+  background-size: 250% 100%, 100% 100%; background-repeat: no-repeat; background-position: 160% 0, 0 0;
+  filter: drop-shadow(0 1px 0 rgba(50, 16, 3, 0.95)) drop-shadow(0 0 22px rgba(232, 132, 42, 0.55)) drop-shadow(0 8px 26px rgba(0, 0, 0, 0.75));
+  animation: rv-shine 7s ease-in-out 1.6s infinite;
+}
+@keyframes rv-shine { 0% { background-position: 160% 0, 0 0; } 28%, 100% { background-position: -60% 0, 0 0; } }
+/* 英文:Cinzel(羅馬碑文字)+ 兩側漸隱金線 */
+.hero h1 .lt {
+  display: flex; align-items: center; justify-content: center; gap: 0.9em; margin-top: 18px;
+  font-family: var(--rv-latin); font-size: clamp(14px, 1.5vw, 19px); font-weight: 600; letter-spacing: 0.7em; padding-left: 0.7em;
+  color: #f3c77a; text-shadow: 0 0 14px rgba(232, 132, 42, 0.6);
+}
+.hero h1 .lt::before, .hero h1 .lt::after { content: ''; width: clamp(40px, 6vw, 90px); height: 1px; background: linear-gradient(90deg, rgba(243, 199, 122, 0), #f3c77a); }
+.hero h1 .lt::after { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .hero h1 .tt { animation: none; } }
 .hero .lead { margin-top: 22px; font-size: clamp(15px, 1.6vw, 19px); color: rgba(255, 255, 255, 0.86); letter-spacing: 0.08em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8); }
 .count { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .count .lb { font-size: 13px; letter-spacing: 0.3em; color: var(--ag-ink-60); }
-.count b { font-size: clamp(44px, 6vw, 68px); font-weight: 300; letter-spacing: 0.04em; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; text-shadow: 0 0 30px rgba(232, 132, 42, 0.45); }
+.count b { font-family: var(--rv-latin); font-size: clamp(44px, 6vw, 68px); font-weight: 500; letter-spacing: 0.04em; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; text-shadow: 0 0 30px rgba(232, 132, 42, 0.45); }
 .count .nx { font-size: 14px; color: var(--gold); letter-spacing: 0.06em; }
 .hero .acts { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
 .hero .mine { margin-top: 18px; font-size: 14.5px; color: var(--ag-ink-72); }
@@ -347,11 +372,53 @@ onUnmounted(() => io?.disconnect())
 .scroll { position: absolute; z-index: 1; bottom: 26px; left: 50%; width: 24px; height: 38px; margin-left: -12px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 12px; }
 .scroll span { position: absolute; left: 50%; top: 8px; width: 2px; height: 8px; margin-left: -1px; background: #fff; border-radius: 1px; animation: sc 1.8s ease-in-out infinite; }
 @keyframes sc { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+/* 塔防拼排行:手機在按鈕下一行字,寬螢幕右下角一張卡 */
+.tdline { margin-top: 14px; font-size: 14.5px; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.86); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8); }
+.tdline b { color: var(--gold); font-weight: 600; }
+.tdp { display: none; }
+.td .big { margin-top: 14px; font-family: var(--rv-serif); font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: 0.06em; color: #fff; }
+.td .big em, .tdp .t2 em { font-style: normal; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #fff6dc 0%, #f6c066 50%, #e07a2a 100%); filter: drop-shadow(0 0 12px rgba(232, 132, 42, 0.6)); }
+@media (min-width: 961px) {
+  .tdline { display: none; }
+  .row2 { margin-top: 30px; display: flex; align-items: stretch; gap: 34px; }
+  .row2 .count { margin-top: 0; justify-content: center; }
+  .tdp {
+    position: relative; width: 340px; padding: 18px 22px 18px; display: flex; flex-direction: column; gap: 6px;
+    border: 1px solid rgba(243, 199, 122, 0.55); background: linear-gradient(160deg, rgba(40, 18, 6, 0.78), rgba(8, 4, 2, 0.82)); backdrop-filter: blur(6px);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(232, 132, 42, 0.12);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .tdp:hover { transform: translateY(-3px); box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(232, 132, 42, 0.35), inset 0 0 40px rgba(232, 132, 42, 0.2); }
+  .tdp .tg { font-size: 12px; letter-spacing: 0.24em; color: var(--ag-ember); }
+  .tdp .t2 { font-family: var(--rv-serif); font-size: 23px; font-weight: 900; line-height: 1.35; letter-spacing: 0.04em; color: #fff; }
+  .tdp .t2 em { font-size: 1.3em; margin-left: 4px; }
+  .tdp .go { margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 18px;
+    font-size: 13.5px; font-weight: 600; letter-spacing: 0.14em; color: #140900; background: var(--ag-ember);
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+  .tdp .go i { font-style: normal; transition: transform 0.2s; }
+  .tdp:hover .go i { transform: translateX(4px); }
+}
+/* 寬螢幕:王子站在畫面中間偏右,文字改靠左放在山谷那一側,不要蓋到人 */
+@media (min-width: 961px) {
+  .hero { justify-content: flex-start; }
+  .hero .shade { background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.4) 30%, rgba(0, 0, 0, 0) 52%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.25) 72%, #000 100%); }
+  .hero-in { max-width: calc(700px + 7vw); padding: 0 0 15vh 7vw; text-align: left; align-items: flex-start; }
+  .hero h1 { padding-left: 0; }
+  .hero h1 .lt { justify-content: flex-start; padding-left: 0.2em; }
+  .hero h1 .lt::before { display: none; }
+  .count { align-items: flex-start; }
+  .hero .acts { justify-content: flex-start; }
+}
 
 /* ---------- 共用段落 ---------- */
 .sec { padding: 110px 0 0; scroll-margin-top: 50px; }
 .hd { text-align: center; margin-bottom: 48px; }
-.hd h2, .td h2, .end h2 { margin-top: 10px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 500; letter-spacing: 0.06em; }
+.hd h2, .td h2, .end h2 { margin-top: 10px; font-family: var(--rv-serif); font-size: clamp(26px, 3.4vw, 40px); font-weight: 700; letter-spacing: 0.08em; }
+.hd .ag-cap, .td .ag-cap { font-family: var(--rv-latin); font-weight: 600; }
 .hd p { margin-top: 12px; font-size: 16px; color: var(--ag-ink-60); }
 
 /* ---------- 進度 ---------- */
