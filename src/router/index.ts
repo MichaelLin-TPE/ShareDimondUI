@@ -1,5 +1,4 @@
-import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
-import { isPublic, prepareUrl } from './publicUrl'
+import { createRouter, createWebHashHistory } from 'vue-router'
 import LoginView from '../views/LoginView.vue'
 import ForgotPassword from '@/views/ForgotPassword.vue'
 import ResetPassowrd from '@/views/ResetPassowrd.vue'
@@ -42,10 +41,8 @@ import { GAMES_HIDDEN, GAME_PATHS } from '@/config/games'
 import DepositPage from '@/views/DepositPage.vue'
 import VerifyDepositPage from '@/views/VerifyDepositPage.vue'
 
-// 公開頁用沒有 # 的網址,後台照舊(見 publicUrl.ts)
-const noHash = prepareUrl()
 const router = createRouter({
-  history: noHash ? createWebHistory('/') : createWebHashHistory('/'),
+  history: createWebHashHistory('/'),
   routes: [
     {
       path: '/',
@@ -100,45 +97,6 @@ const router = createRouter({
       meta: {
         fullscreen: true,
       },
-    },
-    {
-      // 神盾天堂官網(公開,不需登入;獨立頂層 fullscreen 節點,整包懶載)
-      // 加入口:src/views/aegis/nav.ts 加一行 + 這裡加一個 child + 建 view
-      path: '/aegis',
-      component: () => import('@/views/aegis/AegisLayout.vue'),
-      meta: { fullscreen: true },
-      children: [
-        { path: '', name: 'aegis', component: () => import('@/views/aegis/HomePage.vue') },
-        { path: 'play', component: () => import('@/views/aegis/PlayPage.vue') },
-        { path: 'news', component: () => import('@/views/aegis/NewsPage.vue') },
-        { path: 'classes', component: () => import('@/views/aegis/ClassesPage.vue') },
-        { path: 'features', component: () => import('@/views/aegis/FeaturesPage.vue') },
-        { path: 'drops', component: () => import('@/views/aegis/DropsPage.vue') },
-        { path: 'server', component: () => import('@/views/aegis/ServerPage.vue') },
-        { path: 'skills', component: () => import('@/views/aegis/SkillsPage.vue') },
-        { path: 'sponsor', component: () => import('@/views/aegis/SponsorPage.vue') },
-        { path: 'contact', component: () => import('@/views/aegis/ContactPage.vue') },
-        // 預約創角、塔防搬到獨立的事前預約站 /reserve,舊網址轉過去
-        { path: 'prereg', redirect: '/reserve/create' },
-        { path: 'td', redirect: '/reserve/td' },
-      ],
-    },
-    {
-      // 新職業「修羅」獨立節點(公開,自己的頂欄與色調,整頁懶載)
-      path: '/shura',
-      component: () => import('@/views/shura/ShuraPage.vue'),
-      meta: { fullscreen: true },
-    },
-    {
-      // 神盾天堂「事前預約」獨立站(公開,自己的頂欄頁尾;樣式沿用官網 aegis.css)
-      path: '/reserve',
-      component: () => import('@/views/reserve/ReserveLayout.vue'),
-      meta: { fullscreen: true },
-      children: [
-        { path: '', name: 'reserve', component: () => import('@/views/reserve/ReserveHome.vue') },
-        { path: 'create', component: () => import('@/views/aegis/PreregPage.vue') },
-        { path: 'td', component: () => import('@/views/aegis/TowerDefensePage.vue') },
-      ],
     },
     {
       path: '/bot-fleet',
@@ -309,15 +267,6 @@ const router = createRouter({
     //   component: () => import('../views/HomeView.vue'),
     // },
   ],
-})
-
-// 公開頁 ↔ 後台 兩種網址不能在同一個路由裡切,跨過去就整頁換網址;公開頁的 #錨點 一律改成 ?at=
-router.beforeEach((to) => {
-  if (isPublic(to.path) !== noHash) {
-    location.assign((noHash ? '/#' : '') + to.fullPath)
-    return false
-  }
-  if (noHash && to.hash) return { path: to.path, query: { ...to.query, at: to.hash.slice(1) }, replace: true }
 })
 
 // 小遊戲隱藏時,直接打網址也進不去,導回血盟大廳
