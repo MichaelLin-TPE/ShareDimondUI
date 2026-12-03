@@ -121,8 +121,8 @@ onUnmounted(() => io?.disconnect())
         </div>
 
         <div class="acts ag-anim" style="--d: 0.65s">
-          <RouterLink to="/reserve/create" class="btn pri">{{ session.character ? '查看我的角色' : '立即預約' }}<span>→</span></RouterLink>
-          <RouterLink to="/reserve/td" class="btn">玩塔防拼排行</RouterLink>
+          <RouterLink to="/reserve/create" class="cta"><span class="fx"></span><i class="gem"></i><b>{{ session.character ? '查看我的角色' : '立即預約' }}</b><i class="gem"></i></RouterLink>
+          <RouterLink to="/reserve/td" class="btn ghost">玩塔防拼排行</RouterLink>
         </div>
         <p class="tdline ag-anim" style="--d: 0.75s">開服前玩天堂塔防,<b>最多換 {{ wan(TD_REWARD.goldCap) }}天幣</b>,前三名專屬稱號</p>
         <p v-if="session.character" class="mine ag-anim" style="--d: 0.75s">
@@ -302,8 +302,8 @@ onUnmounted(() => io?.disconnect())
       <div class="ag-wrap rv-in">
         <h2><span>開服那天,</span><span>你的角色已經在了。</span></h2>
         <div class="acts">
-          <RouterLink to="/reserve/create" class="btn pri">{{ session.character ? '查看我的角色' : '立即預約' }}<span>→</span></RouterLink>
-          <a href="/aegis" class="btn">遊戲官網</a>
+          <RouterLink to="/reserve/create" class="cta"><span class="fx"></span><i class="gem"></i><b>{{ session.character ? '查看我的角色' : '立即預約' }}</b><i class="gem"></i></RouterLink>
+          <a href="/aegis" class="btn ghost">遊戲官網</a>
         </div>
       </div>
     </section>
@@ -326,6 +326,29 @@ onUnmounted(() => io?.disconnect())
 .btn.pri:hover { box-shadow: 0 0 34px var(--ag-ember-glow); filter: brightness(1.08); color: #140900; }
 .btn.pri span { transition: transform 0.2s; }
 .btn.pri:hover span { transform: translateX(4px); }
+/* 次要按鈕:淡淡的文字連結,讓「立即預約」當主角 */
+.btn.ghost { height: auto; padding: 6px 2px; gap: 8px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.28); background: none; backdrop-filter: none; clip-path: none;
+  font-size: 14px; letter-spacing: 0.12em; color: rgba(255, 255, 255, 0.7); }
+.btn.ghost:hover { color: #fff; border-color: var(--gold); }
+
+/* 主角:立即預約(金色六角牌 + 兩顆菱形 + 掃光 + 呼吸光) */
+.cta { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 20px; height: 76px; padding: 0 62px;
+  font-family: var(--rv-serif); color: #2a1000; white-space: nowrap;
+  filter: drop-shadow(0 0 16px rgba(232, 132, 42, 0.5)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65));
+  animation: cta-breath 2.8s ease-in-out infinite; transition: transform 0.2s; }
+.cta b { font-size: 24px; font-weight: 900; letter-spacing: 0.34em; padding-left: 0.34em; text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7); }
+.cta .fx, .cta .fx::before { position: absolute; clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%); }
+.cta .fx { inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(180deg, #fff4d2 0%, #b8661e 48%, #fff0c0 100%); }
+.cta .fx::before { content: ''; inset: 2px; background: linear-gradient(180deg, #fff3cf 0%, #f8c76c 36%, #ea8a2e 72%, #b4521a 100%); }
+.cta .fx::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 26%; transform: skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0)); animation: cta-shine 3.6s ease-in-out infinite; }
+.cta .gem { width: 9px; height: 9px; transform: rotate(45deg); background: #5a2408; box-shadow: 0 0 0 2px rgba(255, 236, 190, 0.55); }
+.cta:hover { transform: translateY(-2px); }
+.cta:hover .fx::before { filter: brightness(1.08); }
+@keyframes cta-shine { 0%, 55% { left: -40%; } 85%, 100% { left: 120%; } }
+@keyframes cta-breath { 0%, 100% { filter: drop-shadow(0 0 14px rgba(232, 132, 42, 0.42)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65)); }
+  50% { filter: drop-shadow(0 0 30px rgba(246, 170, 80, 0.8)) drop-shadow(0 12px 26px rgba(0, 0, 0, 0.65)); } }
+@media (prefers-reduced-motion: reduce) { .cta, .cta .fx::after { animation: none; } }
 
 /* 進場 */
 .rv-in { opacity: 0; transform: translateY(22px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; transition-delay: var(--d, 0s); }
@@ -367,7 +390,7 @@ onUnmounted(() => io?.disconnect())
 .count .lb { font-size: 13px; letter-spacing: 0.3em; color: var(--ag-ink-60); }
 .count b { font-family: var(--rv-latin); font-size: clamp(44px, 6vw, 68px); font-weight: 500; letter-spacing: 0.04em; color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; text-shadow: 0 0 30px rgba(232, 132, 42, 0.45); }
 .count .nx { font-size: 14px; color: var(--gold); letter-spacing: 0.06em; }
-.hero .acts { margin-top: 30px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.hero .acts { margin-top: 34px; display: flex; gap: 18px 30px; flex-wrap: wrap; justify-content: center; align-items: center; }
 .hero .mine { margin-top: 18px; font-size: 14.5px; color: var(--ag-ink-72); }
 .hero .mine b { color: var(--gold); font-weight: 500; }
 .scroll { position: absolute; z-index: 1; bottom: 26px; left: 50%; width: 24px; height: 38px; margin-left: -12px; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 12px; }
@@ -386,18 +409,17 @@ onUnmounted(() => io?.disconnect())
   .row2 .count { margin-top: 0; justify-content: center; }
   .tdp {
     position: relative; width: 340px; padding: 18px 22px 18px; display: flex; flex-direction: column; gap: 6px;
-    border: 1px solid rgba(243, 199, 122, 0.55); background: linear-gradient(160deg, rgba(40, 18, 6, 0.78), rgba(8, 4, 2, 0.82)); backdrop-filter: blur(6px);
-    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(232, 132, 42, 0.12);
+    border: 1px solid rgba(243, 199, 122, 0.26); background: linear-gradient(160deg, rgba(30, 14, 5, 0.55), rgba(8, 4, 2, 0.6)); backdrop-filter: blur(6px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.4);
     clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
     transition: transform 0.25s, box-shadow 0.25s;
   }
-  .tdp:hover { transform: translateY(-3px); box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(232, 132, 42, 0.35), inset 0 0 40px rgba(232, 132, 42, 0.2); }
+  .tdp:hover { transform: translateY(-2px); border-color: rgba(243, 199, 122, 0.5); }
   .tdp .tg { font-size: 12px; letter-spacing: 0.24em; color: var(--ag-ember); }
-  .tdp .t2 { font-family: var(--rv-serif); font-size: 23px; font-weight: 900; line-height: 1.35; letter-spacing: 0.04em; color: #fff; }
+  .tdp .t2 { font-family: var(--rv-serif); font-size: 19px; font-weight: 900; line-height: 1.35; letter-spacing: 0.04em; color: #fff; }
   .tdp .t2 em { font-size: 1.3em; margin-left: 4px; }
-  .tdp .go { margin-top: 8px; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; height: 36px; padding: 0 18px;
-    font-size: 13.5px; font-weight: 600; letter-spacing: 0.14em; color: #140900; background: var(--ag-ember);
-    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px)); }
+  .tdp .go { margin-top: 4px; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 500; letter-spacing: 0.14em; color: var(--gold); }
   .tdp .go i { font-style: normal; transition: transform 0.2s; }
   .tdp:hover .go i { transform: translateX(4px); }
 }
@@ -539,7 +561,7 @@ onUnmounted(() => io?.disconnect())
 /* ---------- 收尾 ---------- */
 .end { padding-bottom: 110px; text-align: center; }
 .end h2 span { display: inline-block; }
-.end .acts { margin-top: 30px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.end .acts { margin-top: 34px; display: flex; gap: 18px 30px; justify-content: center; align-items: center; flex-wrap: wrap; }
 
 @media (max-width: 1100px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -594,5 +616,9 @@ onUnmounted(() => io?.disconnect())
   .vis .bs { width: 108px; }
   .end { padding-bottom: 80px; }
   .btn { height: 48px; padding: 0 24px; font-size: 14.5px; }
+  .btn.ghost { height: auto; padding: 6px 2px; font-size: 13.5px; }
+  .cta { height: 64px; padding: 0 44px; gap: 16px; }
+  .cta b { font-size: 20px; letter-spacing: 0.28em; padding-left: 0.28em; }
+  .cta .fx, .cta .fx::before { clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%); }
 }
 </style>
