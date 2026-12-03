@@ -4,7 +4,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { AG_CLASSES } from '@/data/aegis/classes'
-import { RV_FEATURES, RV_MILESTONES, RV_SHARE_URL, RV_STATS, RV_STEPS, RV_WHY } from '@/data/aegis/reserve'
+import { RV_FEATURES, RV_MILESTONES, RV_SHARE_URL, RV_STATS, RV_STEPS, RV_WHY, TD_REWARD, wan } from '@/data/aegis/reserve'
 import { fetchStats, session } from '@/views/aegis/prereg/api'
 import HeroMotion from './HeroMotion.vue'
 
@@ -115,7 +115,7 @@ onUnmounted(() => io?.disconnect())
           <!-- 寬螢幕:人數旁邊一張「塔防拼排行換天幣」卡;手機改成按鈕下一行字 -->
           <RouterLink to="/reserve/td" class="tdp ag-anim" style="--d: 0.6s">
             <span class="tg">預約限定 · 天堂塔防</span>
-            <span class="t2">開服前先拼排行<br />排名越前,送越多<em>天幣</em></span>
+            <span class="t2">開服前先拼排行<br />最多換 {{ wan(TD_REWARD.goldCap) }}<em>天幣</em></span>
             <span class="go">進入塔防<i>→</i></span>
           </RouterLink>
         </div>
@@ -124,7 +124,7 @@ onUnmounted(() => io?.disconnect())
           <RouterLink to="/reserve/create" class="btn pri">{{ session.character ? '查看我的角色' : '立即預約' }}<span>→</span></RouterLink>
           <RouterLink to="/reserve/td" class="btn">玩塔防拼排行</RouterLink>
         </div>
-        <p class="tdline ag-anim" style="--d: 0.75s">開服前玩天堂塔防,<b>排名越前,開服送越多天幣</b></p>
+        <p class="tdline ag-anim" style="--d: 0.75s">開服前玩天堂塔防,<b>最多換 {{ wan(TD_REWARD.goldCap) }}天幣</b>,前三名專屬稱號</p>
         <p v-if="session.character" class="mine ag-anim" style="--d: 0.75s">
           你已預約 <b>{{ session.character.name }}</b> · {{ session.character.clsName }}
         </p>
@@ -274,11 +274,12 @@ onUnmounted(() => io?.disconnect())
           <div class="tx">
             <div class="ag-cap ember">預約期間限定</div>
             <h2>天堂塔防 · 開服前拼排行</h2>
-            <p class="big">排名越前,開服送越多<em>天幣</em></p>
+            <p class="big">守得越久,開服換越多<em>天幣</em></p>
             <ul>
               <li>有帳號就能玩,不用先創角</li>
-              <li>守住女神像,波數越多排行越前</li>
-              <li>開服時照最終排行,天幣直接發進你的遊戲帳號</li>
+              <li>1~30 波每波 1 萬、31 波起每波 2 萬,最多 {{ wan(TD_REWARD.goldCap) }}天幣(角色練到 {{ TD_REWARD.goldClaimLevel }} 級一次領)</li>
+              <li>每 10 萬天幣再附 10 瓶綁定職業勇水,開服就能領</li>
+              <li>前三名專屬稱號:<template v-for="(t, i) in TD_REWARD.titles" :key="t.rank">{{ i ? '、' : '' }}【{{ t.title }}】</template></li>
             </ul>
             <div class="row">
               <RouterLink to="/reserve/td" class="btn pri">進入塔防<span>→</span></RouterLink>

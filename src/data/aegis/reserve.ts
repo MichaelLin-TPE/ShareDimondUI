@@ -56,3 +56,33 @@ export const RV_FEATURES = [
   { title: '獨家娛樂場', line: '拉霸、妞妞、十三支、麻將、捕魚,天幣上桌、真人坐莊。', art: 'casino.jpg' },
   { title: '釣魚', line: '掛個竿,錢跟屬性自己游過來。', art: 'fishing-panic.jpg' },
 ]
+
+/**
+ * 天堂塔防排行獎勵(2026-12-03 使用者定案)。這裡只負責「顯示」;開服真正發多少由遊戲伺服器照同一套公式算,不信網站。
+ * - 天幣:看帳號最佳波數,1~30 波每波 1 萬、31 波起每波 2 萬,最多 100 萬;帳號有角色練到 50 級才能領(天幣綁不住,防小號洗)
+ * - 職業勇水(綁定):每 10 萬天幣附 10 瓶,最多 100 瓶,開服就能領;職業看預約的那隻角色
+ * - 前三名專屬稱號(能力不加太多,免得破壞平衡)
+ */
+export const TD_REWARD = {
+  goldCap: 1_000_000,
+  goldClaimLevel: 50,
+  braveCap: 100,
+  titles: [
+    { rank: 1, title: '女神守護神', perk: 'HP / MP +50 · 傷害 +3', tone: 'gold' },
+    { rank: 2, title: '女神之劍', perk: 'HP / MP +40 · 傷害 +2', tone: 'silver' },
+    { rank: 3, title: '女神之盾', perk: 'HP / MP +30 · 傷害 +1', tone: 'bronze' },
+  ],
+  /** 換算表的幾個例子 */
+  samples: [10, 30, 50, 65],
+}
+
+/** 最佳波數 → 開服可領的天幣與綁定勇水 */
+export function tdReward(wave: number) {
+  const w = Math.max(0, Math.floor(wave))
+  const gold = Math.min(TD_REWARD.goldCap, Math.min(w, 30) * 10_000 + Math.max(0, w - 30) * 20_000)
+  const brave = Math.min(TD_REWARD.braveCap, Math.floor(gold / 100_000) * 10)
+  return { gold, brave }
+}
+
+/** 1000000 → 「100 萬」 */
+export const wan = (n: number) => `${(n / 10_000).toLocaleString('en-US')} 萬`

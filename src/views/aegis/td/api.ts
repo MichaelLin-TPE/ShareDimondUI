@@ -8,6 +8,8 @@ export interface ClassInfo { id: string; title: string; desc: string; price: num
 export interface MobInfo { id: string; title: string; desc: string; speed: number }
 export interface BlessInfo { id: string; title: string; desc: string; rarity: number }
 export interface TalentInfo { id: string; title: string; desc: string; max: number }
+/** 戰前陷阱:lengthPx = 影響多長一段路(0 = 一個點)、radiusPx = 地雷爆炸半徑、groundOnly = 只對地面怪 */
+export interface TrapInfo { id: string; title: string; desc: string; lengthPx: number; radiusPx: number; groundOnly: boolean }
 /** 一張地圖:路線折點、塔位、女神像位置(邏輯像素) */
 export interface MapInfo { path: number[][]; slots: number[][]; goddess: number[] }
 export interface TdConfig {
@@ -18,6 +20,8 @@ export interface TdConfig {
   classes: ClassInfo[]; mobs: MobInfo[]; bosses: string[]; chapters: string[]; blessings: BlessInfo[]; talents: TalentInfo[]
   /** 全部七張地圖,照場景順序;path / slots / goddess 是第一張(舊欄位) */
   maps: MapInfo[]
+  /** 戰前陷阱的種類(順序 = 後端的種類序號)、每波最多幾個 */
+  traps: TrapInfo[]; trapMax: number
 }
 
 export interface TowerView {
@@ -47,6 +51,10 @@ export interface RunView {
   bench: TowerView[]
   /** 重擺期間(換場景之後、開打之前):擺好的可以再拿起來 */
   rearranging: boolean
+  /** 這一波放好的陷阱:[種類序號, 位置(後端距離單位), 花了多少];打完一波就清掉 */
+  traps: number[][]
+  /** 陷阱價格(照 TrapInfo.id)、每波最多幾個 */
+  trapPrices: Record<string, number>; trapMax: number
 }
 export interface TalentView { id: string; title: string; desc: string; level: number; max: number; nextCost: number }
 export interface ProfileView { badges: number; talents: TalentView[]; bestWave: number; bestHp: number; runs: number; firstRunBonusAvailable: boolean }
@@ -62,7 +70,7 @@ export const td = {
   config: () => api.get<TdConfig>('/aegis/td/config', false),
   state: () => api.get<StateView>('/aegis/td/state'),
   start: () => api.post<StateView>('/aegis/td/run/start'),
-  action: (type: 'buy' | 'upgrade' | 'path' | 'job' | 'place' | 'pickup' | 'sell' | 'bless' | 'skill', slot: number | null, cls: string | null, value: number | null) =>
+  action: (type: 'buy' | 'upgrade' | 'path' | 'job' | 'place' | 'pickup' | 'sell' | 'bless' | 'skill' | 'trap' | 'untrap', slot: number | null, cls: string | null, value: number | null) =>
     api.post<StateView>('/aegis/td/run/action', { type, slot, cls, value }),
   wave: () => api.post<WaveView>('/aegis/td/run/wave'),
   abandon: () => api.post<WaveView>('/aegis/td/run/abandon'),
@@ -71,7 +79,9 @@ export const td = {
 }
 
 // 事件碼(跟後端 TdEngine 一樣;每筆事件是一個數字陣列,[0] 是事件碼、[1] 是第幾個 tick)
-export const EV = { SPAWN: 1, MOVE: 2, HIT: 3, CAST: 4, STATUS: 5, DIE: 6, LEAK: 7, KNIGHT: 8, BLOCK: 9, REVIVE: 10, END: 99 } as const
+export const EV = { SPAWN: 1, MOVE: 2, HIT: 3, CAST: 4, STATUS: 5, DIE: 6, LEAK: 7, KNIGHT: 8, BLOCK: 9, REVIVE: 10, TRAP: 11, TRAP_FIRE: 12, END: 99 } as const
+/** 事件裡陷阱當「出手的人」的編號:100 + 第幾個陷阱 */
+export const TRAP_SLOT_BASE = 100
 export const HIT_FLAG = { CRIT: 1, SPLASH: 2, CHAIN: 4, POISON: 8, REFLECT: 16, BRAVE: 32 } as const
 export const STATUS = { SLOW: 1, STUN: 2, POISON: 3 } as const
 export const KNIGHT = { HIT: 0, DOWN: 1, UP: 2 } as const

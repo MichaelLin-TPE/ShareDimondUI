@@ -6,6 +6,7 @@ import { ApiError, restoreSession, session } from './prereg/api'
 import { CLS_ORDER, td, type ClassInfo, type RankView, type StateView, type TdConfig, type WaveView } from './td/api'
 import { QUALITY, TdScene, loadAssets, type QualityLevel } from './td/scene'
 import { BGM, TdAudio, type SfxName } from './td/audio'
+import { TD_REWARD, tdReward, wan } from '@/data/aegis/reserve'
 
 const ART = '/aegis/td/'
 const RARITY = ['普通', '稀有', '傳說']
@@ -58,6 +59,7 @@ const result = ref<WaveView | null>(null)
 const showRank = ref(false)
 const showTalent = ref(false)
 const showHelp = ref(false)
+const showReward = ref(false)
 const confirmQuit = ref(false)
 const rank = ref<RankView | null>(null)
 
@@ -119,14 +121,14 @@ function apply(s: StateView) {
   if (s.run && scene) scene.setRun(s.run)
 }
 
-async function act(type: 'buy' | 'upgrade' | 'path' | 'job' | 'place' | 'pickup' | 'sell' | 'bless' | 'skill', slot: number | null, cls: string | null, value: number | null) {
+async function act(type: 'buy' | 'upgrade' | 'path' | 'job' | 'place' | 'pickup' | 'sell' | 'bless' | 'skill' | 'trap' | 'untrap', slot: number | null, cls: string | null, value: number | null) {
   if (busy.value || battling.value) return false
   audio.unlock()      // 用鍵盤操作的人不會觸發最外層的 pointerdown,這裡再保一次
   busy.value = true
   try {
     apply(await td.action(type, slot, cls, value))
     // 招募:這個職業在天堂創角畫面被選到的聲音
-    const snd: SfxName = type === 'buy' ? (`cls${clsIndex(cls ?? '')}` as SfxName) : type === 'upgrade' || type === 'skill' ? 'upgrade' : type === 'sell' ? 'sell' : 'bless'
+    const snd: SfxName = type === 'buy' ? (`cls${clsIndex(cls ?? '')}` as SfxName) : type === 'upgrade' || type === 'skill' || type === 'trap' ? 'upgrade' : type === 'sell' || type === 'untrap' ? 'sell' : 'bless'
     if (type !== 'job' && type !== 'place' && type !== 'pickup') audio.play(snd)   // 轉職的聲音由場景的儀式特效一起播;擺放由 onSlot 播那位英雄的聲音
     return true
   } catch (e) {
@@ -157,6 +159,7 @@ async function startRun() {
 function pickClass(id: string) {
   if (battling.value) return
   placing.value = placing.value === id ? null : id
+  trapPick.value = -1
   benchPick.value = -1
   selected.value = -1
   audio.play('click')
@@ -167,6 +170,7 @@ function pickBench(i: number) {
   if (battling.value) return
   benchPick.value = benchPick.value === i ? -1 : i
   placing.value = null
+  trapPick.value = -1
   selected.value = -1
   audio.play('click')
 }
@@ -209,6 +213,31 @@ async function onSlot(slot: number) {
   }
 }
 
+// ---------- 戰前陷阱 ----------
+const trapPick = ref(-1)
+const trapInfo = computed(() => cfg.value?.traps ?? [])
+const trapsPlaced = computed(() => run.value?.traps ?? [])
+const trapFull = computed(() => trapsPlaced.value.length >= (run.value?.trapMax ?? 2))
+const trapPrice = (i: number) => run.value?.trapPrices[trapInfo.value[i]?.id ?? ''] ?? 0
+
+function pickTrap(i: number) {
+  if (battling.value) return
+  trapPick.value = trapPick.value === i ? -1 : i
+  placing.value = null
+  benchPick.value = -1
+  selected.value = -1
+  audio.play('click')
+}
+
+async function placeTrap(pos: number) {
+  if (trapPick.value < 0) return
+  if (await act('trap', trapPick.value, null, pos)) trapPick.value = -1
+}
+
+async function removeTrap(i: number) {
+  await act('untrap', i, null, null)
+}
+
 async function sell() {
   if (selected.value < 0) return
   if (await act('sell', selected.value, null, null)) selected.value = -1
@@ -229,6 +258,7 @@ async function startWave() {
   }
   selected.value = -1
   placing.value = null
+  trapPick.value = -1
   benchPick.value = -1
   bossWave.value = run.value.bossNext
   battling.value = true
@@ -241,10 +271,6 @@ async function startWave() {
   if (w.state.run) scene.setRun(w.state.run)
   if (w.over) result.value = w
   else say(`守住第 ${w.wave} 波,拿到 ${w.goldEarned} 天幣` + (w.newBest ? ' · 刷新個人紀錄' : ''))
-}
-
-function skipBattle() {
-  scene?.skip()
 }
 
 async function quit() {
@@ -286,6 +312,7 @@ async function upTalent(i: number) {
 }
 
 watch(speed, (v) => { if (scene) scene.speed = v })
+watch(trapPick, (v) => { if (scene) scene.trapPlacing = v })
 // 背景音樂:一張地圖一首,從開局到換地圖之間不間斷(布置、打波、王波都不換,曲子循環播);換地圖才換曲,結算另一首;沒登入或還沒開局放準備曲
 // 使用者 2026-10-10:「每個地圖的音樂就從頭播到尾不要間斷,換地圖再換音樂」—— 以前布置 / 打波 / 王波各換一首,每一波都被打斷
 const bgmName = computed(() => {
@@ -319,6 +346,7 @@ async function boot() {
       scene = new TdScene(canvasEl.value, c, assets)
       if (import.meta.env.DEV) (window as unknown as { __tdScene?: TdScene }).__tdScene = scene   // 開發時方便從主控台檢查畫面
       scene.onSlot = onSlot
+      scene.onPath = placeTrap
       scene.onSfx = (name, scale) => audio.play(name, scale)
       scene.onCanvasLost = (info) => { say(info); window.clearTimeout(toastTimer); toastTimer = window.setTimeout(() => (toast.value = ''), 20000) }
       try { if (localStorage.getItem('aegis_td_quality')) scene.setLevel(quality.value); else quality.value = scene.level } catch { quality.value = scene.level }
@@ -412,19 +440,20 @@ onBeforeUnmount(() => {
 
             <div v-if="!session.token" class="td-cover">
               <h2>用預約帳號登入就能玩</h2>
-              <p>有帳號就可以,不用先創角色。打到越後面排行越前面,開服有獎。</p>
+              <p>有帳號就可以,不用先創角色。守得越久,開服換越多<b class="gd">天幣</b>(最多 {{ wan(TD_REWARD.goldCap) }})和綁定職業勇水;前三名還有專屬稱號。</p>
               <RouterLink class="ag-btn primary" to="/reserve/create">辦帳號 / 登入 <span class="arr">→</span></RouterLink>
             </div>
             <div v-else-if="!run && !result" class="td-cover">
               <h2>開始新的一局</h2>
               <p v-if="profile && profile.bestWave > 0">你的最佳紀錄:守住 <b>{{ profile.bestWave }}</b> 波</p>
+              <p v-if="profile && profile.bestWave > 0" class="rwnow">開服可領 <b>{{ wan(tdReward(profile.bestWave).gold) }} 天幣</b> + 勇水 <b>{{ tdReward(profile.bestWave).brave }}</b> 瓶<button type="button" @click="showReward = true">怎麼換?</button></p>
+              <p v-else class="rwnow">守住的波數會換成開服天幣<button type="button" @click="showReward = true">怎麼換?</button></p>
               <p v-if="profile?.firstRunBonusAvailable" class="x2">今天第一局,結算的女神徽章加倍</p>
               <button class="ag-btn primary" type="button" :disabled="busy" @click="startRun">開始 <span class="arr">→</span></button>
             </div>
 
             <div v-if="battling" class="td-speed">
               <button v-for="s in [1, 2, 3]" :key="s" type="button" :class="{ on: speed === s }" @click="speed = s">{{ s }}x</button>
-              <button type="button" class="skip" @click="skipBattle">跳過</button>
             </div>
           </div>
 
@@ -517,6 +546,21 @@ onBeforeUnmount(() => {
               <p class="tip">{{ placing ? classes.find((c) => c.id === placing)?.desc + ' ── 點地圖上的空位放下去' : '選一個職業,再點地圖上的空位' }}</p>
             </div>
 
+            <!-- 戰前陷阱:用天幣買,每波最多 2 個,只維持這一波 -->
+            <div class="box traps">
+              <div class="bh">戰前陷阱<em>{{ trapsPlaced.length }} / {{ run.trapMax }}</em></div>
+              <div class="tshop">
+                <button v-for="(tp, i) in trapInfo" :key="tp.id" type="button" :class="['k' + tp.id, { on: trapPick === i }]"
+                  :disabled="battling || trapFull || run.gold < trapPrice(i)" :title="tp.desc" @click="pickTrap(i)">
+                  <i></i><span>{{ tp.title }}</span><b>{{ trapPrice(i) }}</b>
+                </button>
+              </div>
+              <p class="tip">{{ trapPick >= 0 ? trapInfo[trapPick]?.desc + ' ── 點地圖上的路放下去' : trapFull ? '這一波的陷阱放滿了' : '開打前在路上放陷阱,打完這一波就沒了' }}</p>
+              <div v-if="trapsPlaced.length" class="placed">
+                <span v-for="(tp, i) in trapsPlaced" :key="i">{{ trapInfo[tp[0] ?? 0]?.title }}<button type="button" :disabled="busy || battling" @click="removeTrap(i)">拿起來 +{{ tp[2] }}</button></span>
+              </div>
+            </div>
+
             <button class="go" type="button" :disabled="busy || battling || choosing || run.bench.length > 0" @click="startWave">
               {{ battling ? '戰鬥中…' : run.bench.length > 0 ? `還有 ${run.bench.length} 位英雄沒擺` : `開始第 ${run.wave} 波` }}
             </button>
@@ -547,6 +591,7 @@ onBeforeUnmount(() => {
         <p class="big">守住 <b>{{ result.wave - (result.cleared ? 0 : 1) }}</b> 波</p>
         <p>拿到女神徽章 <b>{{ result.badgesEarned }}</b> 枚,現在有 {{ result.state.profile.badges }} 枚</p>
         <p>個人最佳:守住 {{ result.state.profile.bestWave }} 波</p>
+        <p class="rwnow">開服可領 <b>{{ wan(tdReward(result.state.profile.bestWave).gold) }} 天幣</b> + 勇水 <b>{{ tdReward(result.state.profile.bestWave).brave }}</b> 瓶</p>
         <div class="row">
           <button class="ag-btn primary" type="button" :disabled="busy" @click="startRun">再來一局 <span class="arr">→</span></button>
           <button class="ag-btn" type="button" @click="result = null; showTalent = true">去點天賦</button>
@@ -583,7 +628,35 @@ onBeforeUnmount(() => {
           </div>
           <p class="note">先比守住幾波,一樣就比當時女神像剩多少生命,再一樣就看誰先達成。</p>
         </template>
-        <button class="ag-btn" type="button" @click="showRank = false">關閉</button>
+        <div class="row">
+          <button class="ag-btn" type="button" @click="showRank = false; showReward = true">開服獎勵怎麼算</button>
+          <button class="ag-btn" type="button" @click="showRank = false">關閉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 開服獎勵 -->
+    <div v-if="showReward" class="td-modal" @click.self="showReward = false">
+      <div class="td-dialog wide rw">
+        <h3>開服獎勵 <small>看帳號的最佳波數</small></h3>
+        <div class="rwt">
+          <div class="rr head"><span>最佳波數</span><span>天幣</span><span>職業勇水(綁定)</span></div>
+          <div v-for="w in TD_REWARD.samples" :key="w" class="rr" :class="{ me: profile && profile.bestWave >= w }">
+            <span>{{ w }} 波{{ w === TD_REWARD.samples[TD_REWARD.samples.length - 1] ? '以上' : '' }}</span><span>{{ wan(tdReward(w).gold) }}</span><span>{{ tdReward(w).brave }} 瓶</span>
+          </div>
+        </div>
+        <ul>
+          <li>1~30 波每波 1 萬天幣,31 波起每波 2 萬,最多 {{ wan(TD_REWARD.goldCap) }}。</li>
+          <li>每 10 萬天幣附 10 瓶你預約職業的勇水(綁定),最多 {{ TD_REWARD.braveCap }} 瓶,開服登入就能領。</li>
+          <li>天幣要等帳號裡有角色練到 <b>{{ TD_REWARD.goldClaimLevel }} 級</b>,一次領。</li>
+        </ul>
+        <div class="ttl">
+          <div v-for="t in TD_REWARD.titles" :key="t.rank" :class="t.tone">
+            <em>第 {{ t.rank }} 名</em><b>【{{ t.title }}】</b><span>專屬稱號 · {{ t.perk }}</span>
+          </div>
+        </div>
+        <p class="note">只算整局重算核對過的成績;用程式或多帳號刷分的不發。</p>
+        <button class="ag-btn" type="button" @click="showReward = false">關閉</button>
       </div>
     </div>
 
@@ -616,7 +689,8 @@ onBeforeUnmount(() => {
           <li>按「開始」之後戰鬥自動進行,可以調 1~3 倍速。戰鬥中不能操作。</li>
           <li>每座塔升到 {{ cfg?.pathLevel }} 級要三選一路線,選了不能改。升到 {{ cfg?.jobLevel }} 級可以免費轉職:傷害 +{{ cfg?.jobDmgPct }}%、再選一條路線(兩條效果疊在一起)、最高升到 {{ cfg?.jobMaxLevel }} 級。</li>
           <li>每 {{ cfg?.blessEvery }} 波選一次女神的祝福;每 10 波有王。</li>
-          <li>排行看你守住最多幾波。結束後拿到的女神徽章可以點永久天賦。</li>
+          <li>開打前可以用天幣在路上放戰前陷阱(火牆、冰凍陷阱、爆裂地雷、減速泥沼),每波最多 {{ cfg?.trapMax ?? 2 }} 個,只維持那一波;放錯了開打前拿起來全額退。</li>
+          <li>排行看你守住最多幾波,開服照最佳波數換天幣和綁定勇水,前三名有專屬稱號。結束後拿到的女神徽章可以點永久天賦。</li>
         </ul>
         <div class="cls">
           <div v-for="c in classes" :key="c.id">
@@ -677,10 +751,41 @@ button.ag-btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 .td-cover h2 { font-size: clamp(1.2rem, 2.4vw, 1.8rem); font-weight: 400; }
 .td-cover p { color: var(--ag-ink-72); font-size: 15px; max-width: 420px; }
 .td-cover p b { color: #ffd76a; font-size: 1.2em; }
+.td-cover p b.gd { font-size: 1em; }
+.traps .tshop { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.traps .tshop button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 6px; border: 1px solid var(--ag-line-soft); background: rgba(255, 255, 255, 0.03); color: var(--ag-ink-72); font-size: 12.5px; cursor: pointer; }
+.traps .tshop button.on { border-color: #ffd76a; background: rgba(255, 215, 106, 0.12); color: #fff; }
+.traps .tshop button:disabled { opacity: 0.4; cursor: not-allowed; }
+.traps .tshop b { color: #ffd76a; font-size: 12px; font-weight: 500; }
+.traps .tshop i { width: 22px; height: 22px; border-radius: 50%; }
+.traps .tshop .kFIRE i { background: radial-gradient(circle at 50% 70%, #ffe08a, #ff6a1a 55%, #8a1e08); }
+.traps .tshop .kICE i { background: radial-gradient(circle, #ffffff, #9fe8ff 50%, #2a6a9a); }
+.traps .tshop .kMINE i { background: radial-gradient(circle at 50% 40%, #ff5a4a 0 18%, #4a443c 22%, #1a1714); }
+.traps .tshop .kMUD i { background: radial-gradient(circle at 40% 40%, #a07a4a, #5a3a1c 60%, #2a1a0c); }
+.traps .placed { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.traps .placed span { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ag-ink-72); }
+.traps .placed button { padding: 2px 8px; font-size: 12px; color: var(--ag-ink-60); border: 1px solid var(--ag-line-soft); background: transparent; cursor: pointer; }
+.rwnow { font-size: 14.5px; color: var(--ag-ink-72); }
+.rwnow b { color: #ffd76a; }
+.rwnow button { margin-left: 10px; padding: 2px 10px; font-size: 13px; color: #ffd76a; border: 1px solid rgba(255, 215, 106, 0.5); background: rgba(0, 0, 0, 0.3); cursor: pointer; }
+.rw .rwt { margin: 4px 0 14px; }
+.rw .rwt .rr { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--ag-line-soft); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.rw .rwt .rr.head { font-size: 12.5px; color: var(--ag-ink-50); letter-spacing: 0.08em; }
+.rw .rwt .rr.me { color: #ffd76a; background: rgba(255, 215, 106, 0.06); }
+.rw ul { margin: 0 0 14px; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--ag-ink-72); }
+.rw ul b { color: #ffd76a; }
+.rw .ttl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.rw .ttl div { display: flex; flex-direction: column; gap: 3px; padding: 12px; border: 1px solid var(--ag-line-soft); background: rgba(255, 255, 255, 0.03); }
+.rw .ttl em { font-style: normal; font-size: 12px; color: var(--ag-ink-50); letter-spacing: 0.1em; }
+.rw .ttl b { font-size: 16px; }
+.rw .ttl span { font-size: 12.5px; color: var(--ag-ink-60); }
+.rw .ttl .gold b { color: #ffd76a; text-shadow: 0 0 10px rgba(255, 190, 80, 0.5); }
+.rw .ttl .silver b { color: #bfe6ff; }
+.rw .ttl .bronze b { color: #d9a36a; }
+@media (max-width: 600px) { .rw .ttl { grid-template-columns: 1fr; } }
 .td-cover .ag-btn { margin-top: 6px; }
 .td-speed { position: absolute; right: 10px; top: 10px; display: flex; gap: 4px; }
 .td-speed button { width: 44px; height: 34px; background: rgba(0, 0, 0, 0.65); border: 1px solid var(--ag-line); color: var(--ag-ink-72); font: inherit; font-size: 14px; cursor: pointer; }
-.td-speed button.skip { width: 60px; }
 .td-speed button.on { border-color: var(--ag-ember); color: #fff; background: rgba(232, 132, 42, 0.35); }
 
 .td-side { display: flex; flex-direction: column; gap: 10px; }

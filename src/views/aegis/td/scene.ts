@@ -3,7 +3,7 @@
 // 這裡只負責「把後端算好的結果演出來」:打一波時後端回傳事件序列(誰在第幾個 tick 出場、走到哪、被誰打、扣多少血),
 // 這個檔照時間軸播放。傷害、機率、勝負都不在這裡算 —— 改這個檔只會改變畫面,改不了成績。
 // 地圖怎麼畫在 terrain.ts,特效怎麼畫在 fx.ts,這個檔決定「什麼時候放哪一個」。
-import { EV, HIT_FLAG, KNIGHT, STATUS, type RunView, type TdConfig, type TowerView } from './api'
+import { EV, HIT_FLAG, KNIGHT, STATUS, TRAP_SLOT_BASE, type RunView, type TdConfig, type TowerView } from './api'
 import type { SfxName } from './audio'
 import { FxLayer, P, setLowQuality } from './fx'
 import { DECOR_SPRITES, H, THEME_COUNT, TOP, VH, W, clearGlowCache, drawAmbientOver, drawAmbientUnder, glow, renderTerrain, type Terrain } from './terrain'
@@ -217,6 +217,15 @@ export class TdScene {
   placing = -1
   placingRange = 0
   onSlot: (slot: number) => void = () => {}
+  /** 正在挑位置放哪種陷阱(config.traps 的索引,-1 = 沒有):滑鼠移到路上會預覽 */
+  trapPlacing = -1
+  /** 放陷阱時點了路上的某個位置(後端的距離單位) */
+  onPath: (pos: number) => void = () => {}
+  private trapHoverPos = -1
+  /** 路上的陷阱:布置時照 run.traps,打一波時照 EV_TRAP;left = 冰凍陷阱還能凍幾隻 / 地雷還沒爆(1) */
+  private traps: { kind: number; pos: number; half: number; left: number; firedAt: number }[] = []
+  /** 這個 tick 的暈眩是冰凍陷阱造成的(換成結冰的特效) */
+  private iceTick = -1
   /** 該出聲了(射箭、爆炸、怪倒下…);要不要真的播由外面決定 */
   onSfx: (name: SfxName, scale: number) => void = () => {}
 
@@ -430,7 +439,18 @@ export class TdScene {
     }
     if (!this.events) {
       this.mobs.clear()
+      this.traps = (run.traps ?? []).map(([k, pos]) => this.trapVis(k ?? 0, pos ?? 0))
     }
+  }
+
+  private trapId(kind: number) {
+    return this.base.traps?.[kind]?.id ?? ''
+  }
+
+  private trapVis(kind: number, pos: number) {
+    const info = this.base.traps?.[kind]
+    const id = info?.id
+    return { kind, pos, half: ((info?.lengthPx ?? 0) * this.cfg.unit) / 2, left: id === 'ICE' ? 6 : 1, firedAt: -99 }
   }
 
   private makeTower(slot: number, t: TowerView, old: TowerVis | null, quiet: boolean): TowerVis {
@@ -481,6 +501,7 @@ export class TdScene {
     this.ended = false
     this.mobs.clear()
     this.lastCast.clear()
+    this.traps = []
     this.bossLag = 1
     for (const t of this.towers) if (t) { t.down = false; t.kHp = t.kMax; t.attackAt = -999; t.armedTick = -999 }
     this.fx.float(W / 2, 222, `第 ${this.wave} 波`, '#fff3cf', 22, 34, 0, 1)
@@ -488,14 +509,6 @@ export class TdScene {
   }
 
   get playing() { return this.events !== null }
-
-  /** 不想看了:直接跳到結果 */
-  skip() {
-    if (!this.events) return
-    this.sfxQueue = []
-    while (this.evIdx < this.events.length) this.apply(this.events[this.evIdx++] as number[], true)
-    this.finish()
-  }
 
   /**
    * 往前看還沒到的出手事件:有影格的單位,起手要比事件早「命中格」那麼多,放箭 / 劈下那一格才會剛好對上伺服器算的出手。
@@ -645,6 +658,35 @@ export class TdScene {
         }
         break
       }
+      case EV.TRAP: {
+        this.traps[e[2] ?? 0] = { kind: e[3] ?? 0, pos: e[4] ?? 0, half: e[5] ?? 0, left: this.trapId(e[3] ?? 0) === 'ICE' ? 6 : 1, firedAt: -99 }
+        break
+      }
+      case EV.TRAP_FIRE: {
+        const tr = this.traps[e[2] ?? -1]
+        if (!tr) break
+        tr.firedAt = t
+        tr.left = Math.max(0, tr.left - 1)
+        const [x, y] = this.posXY(tr.pos)
+        if (this.trapId(tr.kind) === 'ICE') {
+          this.iceTick = e[1] ?? -1
+          if (!silent) fx.add('ring', 0, 9, x, y, { r: 36, color: '#bfefff', v: 3 })
+          break
+        }
+        if (silent) break
+        // 地雷:炸開
+        const r = this.base.traps?.[tr.kind]?.radiusPx ?? 90
+        fx.add('explode', 0, 14, x, y - 10, { r: r * 0.8, color: '#ff8a2a' })
+        fx.add('explode', 2, 12, x + 18, y - 4, { r: r * 0.5, color: '#ffd24d' })
+        fx.add('ring', 0, 14, x, y, { r, color: '#ffb347', v: 6 })
+        fx.burst(x, y - 14, '#ffb347', 40, 0, P.GLOW, 1.4)
+        fx.sparks(x, y - 10, '#fff0c0', 24, 0, 1.2)
+        fx.smoke(x, y - 6, 8, 2, '#2a2420', 26)
+        fx.screenFlash('#ffd9a0', 0.35, 8)
+        this.shake(9)
+        this.sfx('firestorm')
+        break
+      }
       case EV.HIT: {
         const m = this.mobs.get(e[3] ?? -1)
         if (!m) break
@@ -658,6 +700,18 @@ export class TdScene {
         if (!m) break
         if (e[3] === STATUS.SLOW) { if (t >= m.slowUntil) m.slowFrom = silent ? t : t + 4.2; m.slowUntil = t + (e[4] ?? 0) }
         if (e[3] === STATUS.POISON) m.poisonUntil = t + (e[4] ?? 0)
+        if (e[3] === STATUS.STUN && e[1] === this.iceTick) {   // 冰凍陷阱:當場結冰
+          m.stunFrom = t
+          m.stunUntil = t + (e[4] ?? 0)
+          if (silent) break
+          const my = this.mobMid(m)
+          fx.add('flash', 0, 8, m.x, my, { r: 26, color: '#bfefff' })
+          fx.add('ring', 0, 10, m.x, m.y, { r: 30, color: '#9fe8ff', v: 2 })
+          fx.burst(m.x, my, '#dff7ff', 12, 0, P.GLOW, 0.8)
+          fx.float(m.x, my - this.mobHeight(m) / 2 - 8, '凍結', '#bfefff', 12, 22)
+          this.sfx('blizzard', 0, 0.5)
+          break
+        }
         if (e[3] === STATUS.STUN) {
           if (t >= m.stunUntil) m.stunFrom = silent ? t : t + 4.4
           m.stunUntil = t + (e[4] ?? 0)
@@ -794,6 +848,13 @@ export class TdScene {
     const t = this.fxTick
     const fx = this.fx
     const my = this.mobMid(m)
+    if (slot >= TRAP_SLOT_BASE) {   // 陷阱打的:火牆是一跳一跳的橘色數字,地雷是大一點的紅橘色
+      const fire = (flags & HIT_FLAG.POISON) !== 0
+      fx.float(m.x + 6, my - 12, String(dmg), fire ? '#ffb347' : '#ff7a3a', fire ? 11 : 15, 20)
+      if (fire) fx.embers(m.x, my, '#ff8a3d', 3, 0, 18)
+      m.flashAt = t
+      return
+    }
     const tw = this.towers[slot]
     const cast = this.lastCast.get(slot)
     if (flags & HIT_FLAG.POISON) {
@@ -997,6 +1058,7 @@ export class TdScene {
     if (!this.lowQ) drawAmbientUnder(c, this.terrain, this.cfg, this.clock)
 
     // 塔位底座 + 君主光環 + 貼地的特效 + 射程
+    this.drawTraps(c)
     for (let i = 0; i < this.cfg.slots.length; i++) this.drawSlot(c, i)
     for (const tw of this.towers) if (tw && tw.cls === 4) this.drawAura(c, tw)
     this.drawGoddessBase(c)
@@ -1031,6 +1093,108 @@ export class TdScene {
     this.drawBossBar(c)
     this.fx.drawScreen(c)
     if (this.debug) this.drawDebug(c)
+  }
+
+  /** 路上的陷阱(貼地):火牆一路燒、泥沼冒泡、冰陣、地雷閃紅燈;放陷阱時滑鼠所在的位置預覽 */
+  private drawTraps(c: CanvasRenderingContext2D) {
+    const list = this.traps.map((tr) => ({ ...tr, preview: false }))
+    if (this.trapPlacing >= 0 && this.trapHoverPos >= 0 && !this.events) list.push({ ...this.trapVis(this.trapPlacing, this.trapHoverPos), preview: true })
+    const t = this.clock
+    const u = this.cfg.unit
+    for (const tr of list) {
+      const id = this.trapId(tr.kind)
+      c.save()
+      if (tr.preview) c.globalAlpha = 0.55 + 0.25 * Math.sin(t * 6)
+      if (id === 'FIRE' || id === 'MUD') {
+        const step = 9 * u
+        for (let p = tr.pos - tr.half; p <= tr.pos + tr.half; p += step) {
+          const [x, y] = this.posXY(p)
+          const k = (p - tr.pos) / step
+          if (id === 'FIRE') {
+            c.globalCompositeOperation = 'lighter'
+            glow(c, x, y - 6, 22, '#ff5a14', 0.32 + 0.1 * Math.sin(t * 9 + k))
+            const h = 16 + 8 * Math.sin(t * 11 + k * 1.7)
+            const g = c.createLinearGradient(x, y - h, x, y + 4)
+            g.addColorStop(0, 'rgba(255,240,170,0)'); g.addColorStop(0.35, 'rgba(255,190,70,0.85)'); g.addColorStop(1, 'rgba(255,80,20,0.9)')
+            c.fillStyle = g
+            c.beginPath(); c.moveTo(x - 6, y + 3); c.quadraticCurveTo(x - 7, y - h * 0.5, x + Math.sin(t * 7 + k) * 3, y - h); c.quadraticCurveTo(x + 7, y - h * 0.5, x + 6, y + 3); c.closePath(); c.fill()
+            c.globalCompositeOperation = 'source-over'
+          } else {
+            c.fillStyle = 'rgba(88,58,28,0.9)'
+            c.beginPath(); c.ellipse(x, y + 1, 17, 12, 0, 0, Math.PI * 2); c.fill()
+            c.fillStyle = 'rgba(150,108,60,0.45)'
+            c.beginPath(); c.ellipse(x - 3, y - 3, 9, 4, 0, 0, Math.PI * 2); c.fill()
+            const b = (((t * 0.8 + k * 0.37) % 1) + 1) % 1   // k 在中心前面是負的,取餘數要轉回正的,不然半徑變負數整格畫面會丟例外
+            c.strokeStyle = `rgba(190,150,100,${0.8 * (1 - b)})`; c.lineWidth = 1.2
+            c.beginPath(); c.arc(x + Math.sin(k * 2.3) * 8, y + 2, 1.5 + 4 * b, 0, Math.PI * 2); c.stroke()
+          }
+        }
+      } else if (id === 'ICE') {
+        const [x, y] = this.posXY(tr.pos)
+        const alive = tr.left > 0
+        c.globalAlpha *= alive ? 1 : 0.25
+        c.globalCompositeOperation = 'lighter'
+        glow(c, x, y, 30, '#7fd8ff', 0.3 + 0.1 * Math.sin(t * 3))
+        c.globalCompositeOperation = 'source-over'
+        c.strokeStyle = '#bfefff'; c.lineWidth = 2
+        c.beginPath(); c.ellipse(x, y, 24, 10, 0, 0, Math.PI * 2); c.stroke()
+        c.fillStyle = 'rgba(200,240,255,0.85)'
+        for (let i = 0; i < 6; i++) {
+          if (alive && i >= tr.left) c.fillStyle = 'rgba(200,240,255,0.25)'
+          const a = (i / 6) * Math.PI * 2 + t * 0.4
+          const sx = x + Math.cos(a) * 17, sy = y + Math.sin(a) * 7
+          c.beginPath(); c.moveTo(sx, sy - 7); c.lineTo(sx + 3, sy); c.lineTo(sx, sy + 2); c.lineTo(sx - 3, sy); c.closePath(); c.fill()
+        }
+      } else if (id === 'MINE') {
+        if (tr.left <= 0 && !tr.preview) { c.restore(); continue }
+        const [x, y] = this.posXY(tr.pos)
+        if (tr.preview) {
+          c.strokeStyle = 'rgba(255,150,60,0.7)'; c.setLineDash([6, 5]); c.lineWidth = 1.5
+          const r = this.base.traps?.[tr.kind]?.radiusPx ?? 90
+          c.beginPath(); c.ellipse(x, y, r, r * 0.45, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([])
+        }
+        c.fillStyle = 'rgba(0,0,0,0.35)'
+        c.beginPath(); c.ellipse(x, y + 3, 20, 8, 0, 0, Math.PI * 2); c.fill()
+        c.fillStyle = '#2a2622'
+        c.beginPath(); c.ellipse(x, y, 18, 8.5, 0, 0, Math.PI * 2); c.fill()
+        c.fillStyle = '#5a5248'
+        c.beginPath(); c.ellipse(x, y - 4, 14, 6.5, 0, 0, Math.PI * 2); c.fill()
+        c.strokeStyle = '#8a8070'; c.lineWidth = 1
+        for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; c.beginPath(); c.moveTo(x + Math.cos(a) * 9, y - 4 + Math.sin(a) * 4); c.lineTo(x + Math.cos(a) * 14, y - 4 + Math.sin(a) * 6.5); c.stroke() }
+        const on = Math.sin(t * 6) > 0
+        c.globalCompositeOperation = 'lighter'
+        glow(c, x, y - 7, 14, '#ff3a2a', on ? 0.9 : 0.25)
+        c.globalCompositeOperation = 'source-over'
+        c.fillStyle = on ? '#ff6a5a' : '#7a2a24'
+        c.beginPath(); c.arc(x, y - 7, 3, 0, Math.PI * 2); c.fill()
+      }
+      c.restore()
+    }
+  }
+
+  /** 離 (x, y) 最近的路線點(後端的距離單位)與距離平方(邏輯像素) */
+  private nearestPathPos(x: number, y: number): [number, number] {
+    const path = this.cfg.path
+    let best = -1, bestD = Infinity, start = 0
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i] as number[], b = path[i + 1] as number[]
+      const ax = a[0] ?? 0, ay = a[1] ?? 0, bx = b[0] ?? 0, by = b[1] ?? 0
+      const px = ay === by ? Math.max(Math.min(ax, bx), Math.min(Math.max(ax, bx), x)) : ax
+      const py = ay === by ? ay : Math.max(Math.min(ay, by), Math.min(Math.max(ay, by), y))
+      const d = (px - x) * (px - x) + (py - y) * (py - y)
+      if (d < bestD) { bestD = d; best = start + (Math.abs(px - ax) + Math.abs(py - ay)) * this.cfg.unit }
+      start = this.segEnd[i] ?? start
+    }
+    return [Math.round(Math.max(this.cfg.unit, Math.min(this.length - this.cfg.unit, best))), bestD]
+  }
+
+  /** 放陷阱:滑鼠 / 手指離路夠近才算點到路 */
+  private pathAt(ev: MouseEvent): number {
+    const r = this.canvas.getBoundingClientRect()
+    const x = ((ev.clientX - r.left) / r.width) * W, y = ((ev.clientY - r.top) / r.height) * VH - TOP
+    const reach = Math.max(40, (22 * W) / r.width)
+    const [pos, d] = this.nearestPathPos(x, y)
+    return d <= reach * reach ? pos : -1
   }
 
   private drawSlot(c: CanvasRenderingContext2D, i: number) {
@@ -1669,14 +1833,26 @@ export class TdScene {
 
   private onClick = (ev: MouseEvent) => {
     if (this.events) return
+    if (this.trapPlacing >= 0) {
+      const pos = this.pathAt(ev)
+      if (pos >= 0) this.onPath(pos)
+      return
+    }
     const i = this.slotAt(ev)
     if (i >= 0) this.onSlot(i)
   }
   private onMove = (ev: MouseEvent) => {
+    if (this.trapPlacing >= 0 && !this.events) {
+      this.hover = -1
+      this.trapHoverPos = this.pathAt(ev)
+      this.canvas.style.cursor = this.trapHoverPos >= 0 ? 'crosshair' : 'not-allowed'
+      return
+    }
+    this.trapHoverPos = -1
     this.hover = this.events ? -1 : this.slotAt(ev)
     this.canvas.style.cursor = this.hover >= 0 ? 'pointer' : 'default'
   }
-  private onLeave = () => { this.hover = -1 }
+  private onLeave = () => { this.hover = -1; this.trapHoverPos = -1 }
   /** 回到前景:底圖、光暈、剪影快取全部作廢重畫 */
   private onVisible = () => {
     if (document.visibilityState === 'hidden') return
