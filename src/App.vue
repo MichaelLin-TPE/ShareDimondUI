@@ -252,12 +252,12 @@ const { drawerOpen: notifDrawerOpen, closeDrawer: notifCloseDrawer } = useNotifi
 
       <!-- 業界唯一賣點 + 服務承諾 (合併成一塊) -->
       <div class="features-section unique-section">
-        <h3>🚀 業界首見 — 為什麼選 Diamond Core?</h3>
+        <h3>🚀 為什麼選 Diamond Core?</h3>
         <ul class="features-list">
           <li class="feature-item star-feature">
             <span class="icon">💬</span>
             <span class="text">
-              <strong>Discord 即時整合</strong>(全網首家)<br />
+              <strong>Discord 即時整合</strong><br />
               <span class="sub">開單 / 結算 / 成交即時推到血盟頻道，訊息可點擊跳回，血盟成員再也不會漏看</span>
             </span>
           </li>

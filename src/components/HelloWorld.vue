@@ -7,7 +7,7 @@ defineProps<{
 <template>
   <div class="greetings">
     <h1>{{ msg }}</h1>
-    <h3>最專業的遊戲分紅系統</h3>
+    <h3>線上遊戲公會帳務管理系統</h3>
   </div>
 </template>
 
