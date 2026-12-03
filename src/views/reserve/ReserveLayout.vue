@@ -66,11 +66,7 @@ onUnmounted(() => {
 
     <nav class="rv-bar" :class="{ solid: scrolled || !isHome }">
       <RouterLink to="/reserve" class="brand" aria-label="暮光天堂 事前預約">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="11" stroke="#fff" stroke-width="1" opacity="0.5" />
-          <rect x="8.1" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
-          <rect x="13.6" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
-        </svg>
+        <img class="emb" src="/aegis/brand/emblem.png" width="38" height="38" alt="" />
         <span class="nm">暮光天堂</span>
         <span class="tag">事前預約</span>
       </RouterLink>
@@ -122,6 +118,7 @@ onUnmounted(() => {
 }
 .rv-bar.solid { background: rgba(6, 6, 6, 0.86); backdrop-filter: blur(10px); border-bottom-color: var(--ag-line-soft); }
 .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand .emb { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(232, 132, 42, 0.35)); }
 .brand .nm { font-size: 15px; font-weight: 500; letter-spacing: 0.12em; }
 .brand .tag { font-size: 11px; letter-spacing: 0.16em; padding: 3px 8px; border: 1px solid var(--ag-ember); color: var(--ag-ember); }
 .links { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 30px; }

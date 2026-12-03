@@ -147,11 +147,7 @@ watch(menuOpen, (v) => {
       </div>
 
       <RouterLink to="/aegis" class="logo" :aria-label="AG_SITE.name">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="12" cy="12" r="11" stroke="#fff" stroke-width="1" opacity="0.5" fill="none" />
-          <rect x="8.1" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
-          <rect x="13.6" y="6" width="2.3" height="12" rx="1.15" fill="#fff" />
-        </svg>
+        <img class="emb" src="/aegis/brand/emblem.png" width="44" height="44" alt="" />
       </RouterLink>
 
       <div class="side r">
@@ -244,6 +240,7 @@ watch(menuOpen, (v) => {
 .lnk.strong::before { content: ''; display: inline-block; width: 5px; height: 5px; background: var(--ag-ember); margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--ag-ember-glow); }
 .logo { display: flex; align-items: center; flex-shrink: 0; opacity: 0.95; transition: opacity 0.2s; }
 .logo:hover { opacity: 1; }
+.logo .emb { width: 44px; height: 44px; filter: drop-shadow(0 0 10px rgba(232, 132, 42, 0.4)); }
 .burger { display: none; font-size: 12px; font-weight: 500; letter-spacing: 0.18em; color: var(--ag-ink); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7); }
 
 .ag-menu { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.94); backdrop-filter: blur(8px); display: flex; align-items: center; padding: 90px 24px 40px; overflow-y: auto; }
