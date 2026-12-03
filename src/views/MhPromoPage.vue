@@ -290,7 +290,6 @@ onUnmounted(() => {
                 <div class="qrt"><b>加 LINE 洽詢客服</b>掃描或搜尋官方帳號</div>
               </div>
             </div>
-            <div class="runnote">// 由 <b>分寶 GameShare</b> 提供 — <a href="https://gameshare-system.com" target="_blank" rel="noopener">gameshare-system.com</a></div>
           </div>
         </div>
       </section>
@@ -298,7 +297,7 @@ onUnmounted(() => {
       <footer>
         <div class="wrap">
           <div class="brand"><span class="glyph"></span><b>MotionHunter</b></div>
-          <div class="meta">自動打怪掛機輔助 · 適用各版本天堂 Lineage &nbsp;//&nbsp; 由 <a class="gh" href="https://gameshare-system.com" target="_blank" rel="noopener">分寶 GameShare</a> 提供<br />自動化工具 · 使用請遵守遊戲條款並自負風險</div>
+          <div class="meta">自動打怪掛機輔助 · 適用各版本天堂 Lineage<br />自動化工具 · 使用請遵守遊戲條款並自負風險</div>
         </div>
       </footer>
     </div>
@@ -478,9 +477,6 @@ section { padding: 82px 0; position: relative; }
 .finale h2 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.05; }
 .finale h2 .hl { color: var(--scan); text-shadow: 0 0 30px var(--scan-glow); }
 .finale p { color: var(--ink-2); margin: 18px auto 0; max-width: 40ch; }
-.finale .runnote { margin-top: 22px; font-family: var(--f-mono); font-size: 0.76rem; color: var(--ink-dim); line-height: 1.9; }
-.finale .runnote b { color: var(--lock); font-weight: 500; }
-.finale .runnote a { color: var(--scan); border-bottom: 1px solid var(--line-strong); }
 .offer { display: flex; gap: 22px; justify-content: center; align-items: stretch; flex-wrap: wrap; margin-top: 34px; }
 .price, .qr { border: 1px solid var(--line-strong); border-radius: 4px; padding: 26px 30px; background: rgba(7, 10, 17, 0.5); text-align: left; }
 .price { display: flex; flex-direction: column; justify-content: center; min-width: 250px; }
@@ -497,7 +493,6 @@ section { padding: 82px 0; position: relative; }
 footer { border-top: 1px solid var(--line); padding: 34px 0 46px; }
 footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
 footer .meta { font-family: var(--f-mono); font-size: 0.72rem; color: var(--ink-dim); letter-spacing: 0.04em; line-height: 1.8; }
-footer a.gh { color: var(--ink-2); border-bottom: 1px solid var(--line-strong); }
 
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
 .reveal.in { opacity: 1; transform: none; }

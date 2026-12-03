@@ -173,7 +173,7 @@ watch(menuOpen, (v) => {
         <div class="ag-row2 fr">
           <div class="l">
             <div class="brand">{{ AG_SITE.name }} <span>{{ AG_SITE.latin }}</span></div>
-            <p class="ag-cap">{{ AG_SITE.tagline }} · 由 <a href="https://gameshare-system.com" target="_blank" rel="noopener">分寶 GameShare</a> 提供</p>
+            <p class="ag-cap">{{ AG_SITE.tagline }}</p>
           </div>
           <div class="r links">
             <RouterLink v-for="n in AG_NAV" :key="n.to" :to="n.to" class="ag-cap">{{ n.label }}</RouterLink>
@@ -254,7 +254,6 @@ watch(menuOpen, (v) => {
 .ag-foot .fr { padding-top: 26px; }
 .ag-foot .brand { font-size: 14px; font-weight: 500; letter-spacing: 0.06em; margin-bottom: 8px; }
 .ag-foot .brand span { color: var(--ag-ink-50); font-weight: 300; margin-left: 6px; letter-spacing: 0.2em; }
-.ag-foot .ag-cap a { color: var(--ag-ink); }
 .ag-foot .links { flex-direction: row; flex-wrap: wrap; gap: 8px 22px; max-width: 520px; }
 .ag-foot .links a:hover { color: var(--ag-ink); }
 
