@@ -15,6 +15,7 @@ const {
   submitRemark,
   handleDeleteItem,
   handleEditBasePrice,
+  handleEditCurrentBid,
   handleSupplementAttendance,
   canSubmit,
   showPeopleList,
@@ -283,9 +284,20 @@ function isExpanded(code: string): boolean {
             </div>
             <div v-if="item.treasureType === 'BID'" class="info-row highlight">
               <span class="label">目前最高價</span>
-              <span class="value-price"
-                >{{ Number(item.currentPrice).toLocaleString() }} {{ item.currency }}</span
-              >
+              <span class="price-wrap">
+                <span class="value-price"
+                  >{{ Number(item.currentPrice).toLocaleString() }} {{ item.currency }}</span
+                >
+                <button
+                  v-if="isOfficer && item.biddingName"
+                  class="tool-btn amount bid-fix"
+                  @click="handleEditCurrentBid(item)"
+                  title="修正最高出價(多打位數)"
+                  aria-label="修正最高出價"
+                >
+                  改
+                </button>
+              </span>
             </div>
           </div>
 
@@ -1002,6 +1014,27 @@ function isExpanded(code: string): boolean {
   background: rgba(var(--c-light-rgb), 0.15);
   color: var(--c-light);
   border-color: rgba(var(--c-light-rgb), 0.35);
+}
+/* 目前最高價旁的「改」(幹部修正多打位數的出價) */
+.price-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+/* 金額太長時換行的是金額,不擠壓「目前最高價」標籤 */
+.highlight .label {
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+.price-wrap .value-price {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.tool-btn.bid-fix {
+  flex-shrink: 0;
+  font-size: 12px;
 }
 /* 補登記 — 綠色點綴(新增一個人) */
 .tool-btn.supplement {

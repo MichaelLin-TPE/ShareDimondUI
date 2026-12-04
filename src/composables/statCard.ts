@@ -224,6 +224,43 @@ TimeStamp:currentTimeStamp
     }
   }
 
+  // 幹部以上修正競標中 BID 單的目前最高出價(例如有人多按一個 0);只能調低,出價者仍是最高者
+  const handleEditCurrentBid = async (item: Treasure) => {
+    const newAmount = await useAlert.amountInput(item.currentPrice, item.currency, '修正最高出價')
+    if (newAmount == null) return
+    if (Number(newAmount) >= Number(item.currentPrice)) {
+      useAlert.error('只能調低最高出價(修正多打的位數)')
+      return
+    }
+    try {
+      const currentTimeStamp = Math.floor(Date.now() / 1000).toString()
+      const res = await fetch('https://api.gameshare-system.com/update-ticket-current-bid', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${authStore.authToken}`,
+          'Content-Type': 'application/json',
+          Sign: generateSignature(currentTimeStamp),
+          TimeStamp: currentTimeStamp,
+        },
+        body: JSON.stringify({
+          ticketCode: item.treasureCode,
+          amount: newAmount,
+          expectedAmount: item.currentPrice, // 開視窗後有人出價就由後端拒絕
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        useAlert.error(data?.message ?? '修正出價失敗,請再試一次')
+        return
+      }
+      useAlert.success(data?.message ?? '修正成功!')
+      fetchOngoingTreasures()
+    } catch (e) {
+      console.error(e)
+      useAlert.error('修正出價失敗,請再試一次')
+    }
+  }
+
   const deleteTreasure = async () => {
     try {
       const currentTimeStamp = Math.floor(Date.now() / 1000).toString()
@@ -1006,6 +1043,7 @@ TimeStamp:currentTimeStamp
     showCurrencyModal,
     handleDeleteItem,
     handleEditBasePrice,
+    handleEditCurrentBid,
     handleSupplementAttendance,
     openAddTreasureDialog,
     showAddTreasureDialog,
