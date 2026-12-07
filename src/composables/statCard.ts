@@ -741,6 +741,9 @@ TimeStamp:currentTimeStamp
 
     checkFromRepository: boolean
 
+    /** 預約競標(先入庫,幹部手動開標;只有分紅名單能出價) */
+    reserveBid?: boolean
+
     biddingMemberList: BiddingMember[]
 
     biddingMemberContent: string

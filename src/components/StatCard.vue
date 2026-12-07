@@ -260,7 +260,10 @@ function isExpanded(code: string): boolean {
             :style="toolCount(item) ? { paddingRight: 34 * toolCount(item) - 13 + 'px' } : undefined"
           >
             <div class="item-name gold">{{ item.itemName }}</div>
-            <div class="boss-name">BOSS: {{ item.bossName }}</div>
+            <div class="boss-name">
+              BOSS: {{ item.bossName }}
+              <span v-if="item.reserveBid" class="reserve-tag">📦 預約競標</span>
+            </div>
           </div>
 
           <div class="divider"></div>
@@ -1075,6 +1078,20 @@ function isExpanded(code: string): boolean {
 .boss-name {
   font-size: 0.85rem;
   color: #94a3b8;
+}
+.reserve-tag {
+  /* 跟首領同一行,不增加卡片高度,並排的卡片欄位才對得齊 */
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  vertical-align: 1px;
+  white-space: nowrap;
 }
 
 .divider {

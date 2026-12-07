@@ -46,6 +46,7 @@ const {
   formatTimestamp,
   selectedCurrency,
   selectedType,
+  reserveBid,
   addBossName,
   addBoss,
   getJoinList,
@@ -274,7 +275,12 @@ const closeManageDialog = () => {
           </div>
           <div class="item-main">
             <div class="item-name gold">{{ item.itemName }}</div>
-            <div class="boss-tag">首領：{{ item.bossName }}</div>
+            <div class="boss-tag">
+              首領：{{ item.bossName }}
+              <span v-if="item.reserveBid" class="reserve-tag" title="+1 結束後先入庫,之後由幹部開標"
+                >📦 先入庫</span
+              >
+            </div>
           </div>
           <div class="divider"></div>
           <div class="info-body">
@@ -396,6 +402,23 @@ const closeManageDialog = () => {
                   <span>固定金額</span>
                 </label>
               </div>
+            </div>
+
+            <div class="ot-field">
+              <label>什麼時候競標</label>
+              <div class="ot-chips ot-chips--two">
+                <label class="ot-chip">
+                  <input type="radio" v-model="reserveBid" :value="false" name="ot-reserve" />
+                  <span>⚡ +1 結束馬上標</span>
+                </label>
+                <label class="ot-chip">
+                  <input type="radio" v-model="reserveBid" :value="true" name="ot-reserve" />
+                  <span>📦 先入庫,之後再標</span>
+                </label>
+              </div>
+              <p v-if="reserveBid" class="ot-hint">
+                +1 結束後分紅名單鎖定、道具進「目前庫存」,由幹部按「開始競標」;只有 +1 的人能出價。
+              </p>
             </div>
 
             <div class="ot-field">
@@ -1453,6 +1476,26 @@ const closeManageDialog = () => {
   border-color: #b46eff;
   background: rgba(180, 110, 255, 0.12);
   color: #fff;
+}
+.ot-hint {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #fbbf24;
+}
+.reserve-tag {
+  /* 跟首領同一行,不增加卡片高度,並排的卡片欄位才對得齊 */
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  vertical-align: 1px;
+  white-space: nowrap;
 }
 .ot-error {
   color: #ef4444;

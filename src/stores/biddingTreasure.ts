@@ -58,6 +58,8 @@ export interface RawTreasure {
   canBid: boolean
   checkFromRepository: boolean
   biddingMemberList: BiddingMember[]
+  /** 預約競標(先入庫,之後幹部手動開標) */
+  reserveBid?: boolean
   biddingMemberContent: string
 }
 

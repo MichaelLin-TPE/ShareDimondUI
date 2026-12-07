@@ -203,6 +203,7 @@ export function useAuction() {
           remark: remark.value?.trim() || '在我身上',
           currency: selectedCurrency.value,
           type: type,
+          reserveBid: reserveBid.value,
         }),
       })
       if (!res.ok) {
@@ -215,6 +216,7 @@ export function useAuction() {
       bossName.value = ''
       remark.value = ''
       basePrice.value = ''
+      reserveBid.value = false
       error.value = ''
       showModal.value = false
       loading.value = false
@@ -608,6 +610,9 @@ export function useAuction() {
     joinButtonDisable: boolean
 
     showDeleteTicket: boolean
+
+    /** 預約競標(先入庫,之後幹部手動開標) */
+    reserveBid?: boolean
   }
   type TreasureStatus =
     | 'ATTENDANCE_WAITING'
@@ -700,6 +705,8 @@ export function useAuction() {
   const selectPeopleItem = ref<Treasure>()
   const selectedCurrency = ref('')
   const selectedType = ref('')
+  /** 預約競標:+1 結束後先入庫,之後由幹部在「目前庫存」按「開始競標」 */
+  const reserveBid = ref(false)
 
   const handlePeopleCount = (item: Treasure) => {
     showPeopleList.value = true
@@ -856,6 +863,7 @@ export function useAuction() {
     selectPeopleItem,
     selectedCurrency,
     selectedType,
+    reserveBid,
     showPeopleList,
     handlePeopleCount,
     auctions,
