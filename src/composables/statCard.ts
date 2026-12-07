@@ -544,9 +544,10 @@ TimeStamp:currentTimeStamp
   // 全部競標(第1步):對傳入清單裡「固定金額(非 BID)」的單,確認張數後跳出幣別選擇彈窗(同道具幣別一致)。
   // 競標單(BID)是價高者得,不能這樣批次,會被略過。
   const bidAllFixedPrice = async (items: Treasure[]) => {
-    const buyable = (items ?? []).filter((it) => it.treasureType !== 'BID')
+    // 沒 +1 的單後端會擋(只有分紅名單能登記),先濾掉,張數才對得上
+    const buyable = (items ?? []).filter((it) => it.treasureType !== 'BID' && it.canBid)
     if (!buyable.length) {
-      useAlert.error('這個道具沒有「固定金額」的單可以全部競標(競標單需逐張出價)')
+      useAlert.error('這個道具沒有你能參與的「固定金額」單(要有 +1 才能登記;競標單需逐張出價)')
       return
     }
     const result = await useAlert.confirm(
