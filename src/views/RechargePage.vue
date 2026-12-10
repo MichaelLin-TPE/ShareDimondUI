@@ -123,7 +123,7 @@ async function handleCheckout() {
     <main class="rc-wrap">
       <header class="rc-head">
         <img class="rc-logo" src="/recharge/logo.png" alt="暮光天堂" width="300" height="190" />
-        <h1>元寶儲值</h1>
+        <h1>自動贊助系統</h1>
         <p>1 元 = 1 金元寶 · 付款完成自動送進遊戲</p>
       </header>
 
