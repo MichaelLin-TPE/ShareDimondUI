@@ -223,6 +223,11 @@ const login = async () => {
     authStore.setToken(data.authToken)
     authStore.setMember(data)
     showApplyClanModal.value = false
+    if (data.clanExpired) {
+      // 血盟過期:只有會長登得進來,直接帶去續約
+      router.replace('/billing')
+      return
+    }
     await new Promise((resolve) => setTimeout(resolve, 1500))
     useAlert.success(`登入成功\n血盟：${selectedClanName.value}`)
     router.replace('/clan')

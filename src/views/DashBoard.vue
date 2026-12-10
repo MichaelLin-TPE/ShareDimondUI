@@ -13,12 +13,14 @@ import { messaging } from '@/utils/firebase'
 import { getToken } from 'firebase/messaging'
 import { generateSignature } from '@/utils/SignTools.ts'
 import { createReconnectingStomp, type StompHandle } from '@/utils/stompConnection'
+import { useRouter } from 'vue-router'
 
 let wsHandle: StompHandle | null = null
 
 const memberBalance = ref<Balance[]>([])
 const clanBalance = ref<Balance[]>([])
 const authStore = useAuthStore()
+const router = useRouter()
 const balance = useBalanceStore()
 const showPushModal = ref<boolean>(false)
 
@@ -27,6 +29,7 @@ type AuctionTab = 'active' | 'settle' | 'unpaid' | 'stock'
 const activeAuctionTab = ref<AuctionTab>('active')
 
 // 庫存分頁僅幹部以上(OFFICER/LEADER)可見
+const isLeader = computed(() => authStore.member?.role === 'LEADER')
 const isOfficerUp = computed(() => {
   const r = authStore.member?.role
   return r === 'OFFICER' || r === 'LEADER'
@@ -42,9 +45,9 @@ const trialDaysRemaining = computed<number | null>(() => {
 const trialChipText = computed(() => {
   const d = trialDaysRemaining.value
   if (d === null) return ''
-  if (d <= 0) return '⛔ 試用已到期'
-  if (d === 1) return '⚠️ 試用剩 1 天'
-  return `🕐 試用剩 ${d} 天`
+  if (d <= 0) return '⛔ 使用期限已到期'
+  if (d === 1) return '⚠️ 使用期限剩 1 天'
+  return `🕐 使用期限剩 ${d} 天`
 })
 const trialChipClass = computed(() => {
   const d = trialDaysRemaining.value
@@ -343,11 +346,21 @@ const closeUpdateModal = () => {
         </div>
       </div>
 
+      <button
+        v-if="trialDaysRemaining !== null && isLeader"
+        type="button"
+        class="trial-chip trial-chip-btn"
+        :class="trialChipClass"
+        title="查看方案與付款"
+        @click="router.push('/billing')"
+      >
+        {{ trialChipText }} · 續約
+      </button>
       <span
-        v-if="trialDaysRemaining !== null"
+        v-else-if="trialDaysRemaining !== null"
         class="trial-chip"
         :class="trialChipClass"
-        title="若需延長使用期限,請聯絡客服"
+        title="若需延長使用期限,請通知會長"
       >
         {{ trialChipText }}
       </span>
@@ -1025,6 +1038,11 @@ h1 {
   border: 1px solid rgba(255, 255, 255, 0.1);
   white-space: nowrap;
   cursor: help;
+}
+.trial-chip-btn {
+  font-family: inherit;
+  line-height: 1.4;
+  cursor: pointer;
 }
 .trial-chip.trial-warning {
   background: rgba(239, 68, 68, 0.14);

@@ -81,6 +81,15 @@ const router = createRouter({
       },
     },
     {
+      // 會長「方案與付款」(綠界)。放在 ClanLayout 外面:血盟過期的會長登入後也只進得來這頁
+      path: '/billing',
+      name: 'billing',
+      component: () => import('@/views/BillingPage.vue'),
+      meta: {
+        fullscreen: true,
+      },
+    },
+    {
       path: '/admin',
       name: 'admin',
       component: AdminPage,
