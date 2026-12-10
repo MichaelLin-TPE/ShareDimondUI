@@ -40,6 +40,7 @@ import HoldemGamePage from '@/views/HoldemGamePage.vue'
 import { GAMES_HIDDEN, GAME_PATHS } from '@/config/games'
 import DepositPage from '@/views/DepositPage.vue'
 import VerifyDepositPage from '@/views/VerifyDepositPage.vue'
+import RechargePage from '@/views/RechargePage.vue'
 
 const router = createRouter({
   history: createWebHashHistory('/'),
@@ -85,6 +86,15 @@ const router = createRouter({
       path: '/billing',
       name: 'billing',
       component: () => import('@/views/BillingPage.vue'),
+      meta: {
+        fullscreen: true,
+      },
+    },
+    {
+      // 玩家元寶儲值(綠界)
+      path: '/recharge',
+      name: 'recharge',
+      component: RechargePage,
       meta: {
         fullscreen: true,
       },
