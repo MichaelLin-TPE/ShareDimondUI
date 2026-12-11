@@ -7,7 +7,7 @@ import { ref, computed } from 'vue'
  * 也方便未來再加新 tab 時不會炸 AdminPage.vue。
  */
 
-const API_BASE = 'https://api.gameshare-system.com'
+export const API_BASE = 'https://api.gameshare-system.com'
 const TOKEN_KEY = 'admin_token_v1'
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000 // 24h
 
